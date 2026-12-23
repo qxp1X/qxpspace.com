@@ -19,7 +19,7 @@ the AI agent workflow runs, and the portfolio.
 - **Audio-reactive layer** — a Web Audio `AnalyserNode` drives glitch intensity, the
   starfield and CSS custom properties (`--bass`, `--level`, `--glitch`).
 - **Signals hub** — **YouTube** `@officialAIDHD`, **Twitch** `thetedotgg`,
-  **GitHub** `thetedotgg`.
+  **GitHub** `qxp1X`.
 - **Explore** (`/explore/`) — an animated `pipeline.map` of one real task (voice note →
   brief → T3 Code thread → Claude Code → helpers → noindex preview → verify → critics →
   human approval), the step-by-step path, the crew, the stop lines, and a sanitized
