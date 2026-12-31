@@ -42,6 +42,9 @@ async function layout(page, name) {
     for (const el of document.querySelectorAll('button,summary,h1,h2,.caption,.result')) {
       if (el.clientWidth && el.scrollWidth > el.clientWidth + 2) bad.push(el.className || el.id || el.tagName)
     }
+    for (const el of document.querySelectorAll('.eyebrow, small, .caption, .monitor span')) {
+      if (el.getClientRects().length && parseFloat(getComputedStyle(el).fontSize)<12) bad.push('small label')
+    }
     return bad
   })
   if (issues.length) failures.push([name, issues])
@@ -86,6 +89,20 @@ async function matrix() {
       await $('.station').nth(3).tap()
       assert.match(await $('#output').innerText(),/unchanged/)
       await layout(p,prefix+'-approval')
+      const gate = () => $('.gate').evaluate(el=>getComputedStyle(el,'::after').rotate)
+      const badge = n => $('.station .art').nth(n).evaluate(el=>getComputedStyle(el,'::after').content)
+      await $('.station').last().tap()
+      assert.equal(await gate(),'0deg')
+      for (const i of [2,3]) assert.equal(await badge(i),'"–"')
+      await $('[data-case="0"]').tap()
+      assert.equal(await gate(),'-90deg')
+      for (const i of [2,3]) assert.equal(await badge(i),'"✓"')
+      await $('[data-case="1"]').tap()
+      assert.equal(await gate(),'0deg')
+      for (const i of [2,3]) assert.equal(await badge(i),'"–"')
+      await $('#text').tap()
+      await p.waitForURL(url+'guide/#approvals-2',{waitUntil:'load'})
+      assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).colorScheme),theme==='light'?'dark':'light')
       await p.close()
       console.log('Checked',prefix)
     }
@@ -182,6 +199,62 @@ async function flows() {
   console.log('Verified 75 steps, transcript, 7 experiments, keyboard, touch, deep links, status, ZIP and clipboard')
 }
 
+async function sharing() {
+  const png = await readFile('dist/share.png')
+  assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a')
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1200,630])
+  for (const path of ['','explore/','guide/','portfolio/','privacy/']) {
+    const p = await open(390,'light',path,{javaScriptEnabled:false})
+    const meta = name=>p.locator('meta[property="og:'+name+'"]').getAttribute('content')
+    assert.equal(await meta('url'),await p.locator('link[rel=canonical]').getAttribute('href'))
+    assert.equal(await meta('title'),await p.title())
+    assert.equal(await meta('description'),await p.locator('meta[name=description]').getAttribute('content'))
+    assert.equal(await meta('image'),'https://qxp1.com/share.png')
+    assert.equal(await meta('image:width'),'1200')
+    assert.equal(await meta('image:height'),'630')
+    await p.close()
+  }
+  console.log('Verified static share previews on all five pages')
+}
+
+async function smallScreen() {
+  const p = await open(360,'light')
+  await p.addInitScript(()=>Object.defineProperty(window,'sessionStorage',{
+    get(){ throw new DOMException('Denied','SecurityError') }
+  }))
+  await p.reload()
+  await p.locator('#theme').tap()
+  assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).colorScheme),'dark')
+  await p.evaluate(()=>document.fonts.ready)
+  const checks = await p.evaluate(()=>{
+    const picker = document.querySelector('#picker')
+    const results = []
+    for (const option of picker.options) {
+      picker.value = option.value
+      picker.dispatchEvent(new Event('change'))
+      const count = document.querySelectorAll('#cases button').length
+      for (let s=0;s<count;s++) {
+        document.querySelectorAll('#cases button')[s].click()
+        const heights = new Set()
+        for (const step of document.querySelectorAll('.station')) {
+          step.click()
+          heights.add(document.querySelector('#event').offsetHeight)
+        }
+        results.push([location.hash, heights.size])
+      }
+    }
+    return results
+  })
+  assert.equal(checks.length,15)
+  for (const [hash,count] of checks) assert.equal(count,1,hash)
+  for (const i of [2,3]) {
+    const art = p.locator('.station .art').nth(i)
+    assert.equal(await art.evaluate(el=>getComputedStyle(el,'::after').content),'"–"')
+  }
+  await p.close()
+  console.log('Verified mobile step heights, waiting badges and blocked session storage')
+}
+
 async function motion() {
   const p = await open(390,'dark','',{reducedMotion:'no-preference'})
   const play = p.locator('#play')
@@ -192,8 +265,16 @@ async function motion() {
   await p.locator('#status').scrollIntoViewIfNeeded()
   await p.waitForFunction(()=>document.querySelector('#play').textContent.includes('Play flow'))
   await p.locator('.board').scrollIntoViewIfNeeded()
+  const words = await p.evaluate(()=>['title','body','output'].map(id=>document.getElementById(id).textContent).join(' ').trim().split(/\s+/).length)
+  const duration = Math.max(6000,words*260)
+  const start = await p.evaluate(()=>performance.now())
   await play.tap()
-  await p.waitForFunction(()=>document.querySelector('#index').textContent==='02')
+  const top = await p.locator('.scene').evaluate(el=>el.getBoundingClientRect().top)
+  assert(top>=0 && top<=21)
+  await p.waitForFunction(()=>document.querySelector('#index').textContent==='02',null,{timeout:duration+3000})
+  assert(await p.evaluate(()=>performance.now()) - start >= duration)
+  const size = await p.locator('#packet').evaluate(el=>[el.offsetWidth,el.offsetHeight])
+  assert.deepEqual(size,[10,10])
   await play.tap()
   assert.equal(await p.locator('#index').innerText(),'02')
   await p.locator('.station').last().tap()
@@ -207,11 +288,13 @@ async function motion() {
 }
 
 try {
-  assert.deepEqual((await readdir('dist')).sort(),['assets','courier.svg','explore','guide','index.html','licenses','orbit.svg','portfolio','privacy','robots.txt','sitemap.xml'])
+  assert.deepEqual((await readdir('dist')).sort(),['assets','courier.svg','explore','guide','index.html','licenses','orbit.svg','portfolio','privacy','robots.txt','share.png','sitemap.xml'])
   assert.deepEqual((await readdir('dist/explore')).sort(),['index.html','qxp-agent-workflow-pack.zip'])
   browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined})
   await matrix()
   await flows()
+  await sharing()
+  await smallScreen()
   await motion()
   for (const path of ['portfolio/','privacy/','guide/']) {
     const p = await open(390,'light',path)

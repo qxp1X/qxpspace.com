@@ -38,8 +38,8 @@ export function scenarios(g: number, current: number) {
 }
 
 export function stations(g: number, s: number, current: number) {
-  return guides[g].scenarios[s].steps.map(({label}, i) =>
-    `<button class="station" data-step="${i}" aria-label="Step ${i+1}, ${label}" ${current === i ? 'aria-current="step"' : ''}>
+  return guides[g].scenarios[s].steps.map(({label, pending}, i) =>
+    `<button class="station" data-step="${i}" ${pending ? 'data-pending' : ''} aria-label="Step ${i+1}, ${label}" ${current === i ? 'aria-current="step"' : ''}>
       <span class="art">${sticker(label)}</span><span class="caption"><small>${number(i)}</small>${label}</span>
     </button>`).join('')
 }
@@ -65,12 +65,14 @@ function explore() {
       <p id="about">${first.description}</p>
       <div class="cases"><span class="eyebrow">Fictional simulation</span><div role="group" aria-label="Choose an example" id="cases">${scenarios(0,0)}</div></div>
       <div class="scene">
-        <svg class="track" viewBox="0 0 1000 100" preserveAspectRatio="none" fill="none" aria-hidden="true">
-          <defs><path id="route" d="M0 50Q125 -22 250 50T500 50T750 50T1000 50" pathLength="100"/></defs>
-          <use href="#route" class="link-line" />
-          <use href="#route" class="covered" />
-          <circle id="packet" r="7" cx="0" cy="50"/>
-        </svg>
+        <div class="track" aria-hidden="true">
+          <svg viewBox="0 0 1000 100" preserveAspectRatio="none" fill="none">
+            <defs><path id="route" d="M0 50Q125 -22 250 50T500 50T750 50T1000 50" pathLength="100"/></defs>
+            <use href="#route" class="link-line" />
+            <use href="#route" class="covered" />
+          </svg>
+          <span id="packet"></span>
+        </div>
         <div id="stations" role="group" aria-label="Choose a step">${stations(0,0,0)}</div>
       </div>
       <div class="controls">

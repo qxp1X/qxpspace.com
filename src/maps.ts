@@ -1,5 +1,6 @@
 export type Step = {
   label: string
+  pending?: boolean
   title: string
   body: string
   output: string
@@ -423,13 +424,13 @@ export const guides: Guide[] = [
             output: 'Requested action · Read the preview.',
           },
           {
-            label: 'Decision',
+            label: 'Decision', pending: true,
             title: 'The owner taps Done',
             body: 'The dispatcher records that the owner finished reading. The confirmation closes the wait for that task. It gives the worker no permission to publish.',
             output: 'Read complete. Publication still needs approval.',
           },
           {
-            label: 'Hold',
+            label: 'Hold', pending: true,
             title: 'Keep the draft private',
             body: 'The dispatcher asks for a decision on the exact publication request. The worker stops at the draft and leaves the public page alone.',
             output: 'Draft 3 stays in preview.',
@@ -458,13 +459,13 @@ export const guides: Guide[] = [
             output: 'Latest start · 5 pm today.',
           },
           {
-            label: 'Decision',
+            label: 'Decision', pending: true,
             title: 'The deadline passes',
             body: 'At 5:01 pm the dispatcher still has no verified approval. An expired request gives the worker no authority to publish, even if the draft has stayed the same.',
             output: '5:01 pm · The approval window has closed.',
           },
           {
-            label: 'Hold',
+            label: 'Hold', pending: true,
             title: 'Stop before publication',
             body: 'The worker leaves the notice in preview. If the team still wants to publish it, the dispatcher needs to ask again with an updated time.',
             output: 'The news page stays unchanged.',
@@ -501,13 +502,13 @@ export const guides: Guide[] = [
             output: 'Decision · Keep the encore with the evening set.',
           },
           {
-            label: 'Queue',
+            label: 'Queue', pending: true,
             title: 'See what is still open',
             body: 'The queue keeps one short entry per open task. It names the current state, the next step, who needs to act and where to find the work.',
             output: 'Schedule preview ready · Worker to check the 1 am encore.',
           },
           {
-            label: 'Evidence',
+            label: 'Evidence', pending: true,
             title: 'Follow the link to the test results',
             body: 'The project record holds detailed checks and the version they cover. The last browser test stopped at midnight, so the worker marks the encore as unverified.',
             output: 'Evening set checked. The 1 am entry still needs a test.',
@@ -579,13 +580,13 @@ export const guides: Guide[] = [
             output: 'Two working copies on one machine.',
           },
           {
-            label: 'Capacity',
+            label: 'Capacity', pending: true,
             title: 'A running build leaves too little room',
             body: 'The map build has already started. This time the scheduler cannot fit the browser test alongside it and still keep memory in reserve. The browser test waits.',
             output: 'Map build running. Browser test queued.',
           },
           {
-            label: 'Wait',
+            label: 'Wait', pending: true,
             title: 'A queued test has no verdict',
             body: 'The scheduler leaves the build running. The browser job reaches its waiting limit before the build finishes. The worker records that the test never ran and leaves the result open.',
             output: 'Wait limit reached · Browser check still due.',

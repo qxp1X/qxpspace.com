@@ -18,7 +18,7 @@ The tests start a local preview of the production output, check both themes and 
 ## Content and distribution
 
 - Edit the scenario data in src/maps.ts. The build renders the complete text of every scenario at /guide/ and the first map in both entry documents. Interactive views and the text guide use the same definitions. Update the corresponding illustration and exercise when adding a step.
-- Vite publishes only the current entries, bundled assets and the curated site/ tree. The earlier public/ folder contains legacy material including third-party media. It is intentionally excluded from the build. Do not serve the source checkout or overlay it on the static files.
+- Vite builds the pages with bundled assets and the files in site/. The older media in public/ stay outside the build. Deploy only the contents of dist/.
 - /portfolio/ covers the public examples. The QXP Status link opens the visitor’s own email app. No status service, server-side form, account or tracking code is connected.
 - The separate agent kit is a pinned source snapshot at the original ZIP path. Its MIT license applies to the kit only. To compare it to a local checkout, run `bun run pack /path/to/kit --check`. To prepare a new snapshot, update the pinned revision in scripts/build-pack.mjs, run the command without --check and verify the resulting archive before release. The site build needs no access to the other repository.
 - Self-hosted Bricolage Grotesque, Source Sans 3 and IBM Plex Mono include their OFL notices in site/licenses/.

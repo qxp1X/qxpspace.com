@@ -9,7 +9,7 @@ const seek = byId<HTMLInputElement>('seek')
 const play = byId('play')
 const scene = document.querySelector<HTMLElement>('.scene')!
 const path = document.querySelector<SVGPathElement>('#route')!
-const packet = document.querySelector<SVGCircleElement>('#packet')!
+const packet = byId('packet')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let map = 0
 let example = 0
@@ -22,8 +22,9 @@ let visible = false
 function mark(at: number) {
   distance = at
   const p = path.getPointAtLength(at * path.getTotalLength())
-  packet.setAttribute('cx', String(p.x))
-  packet.setAttribute('cy', String(p.y))
+  // Project the point from the 1000 × 100 viewBox without scaling the marker.
+  packet.style.left = p.x / 10 + '%'
+  packet.style.top = p.y + '%'
   scene.style.setProperty('--travel', String(at * 100))
 }
 
@@ -69,7 +70,10 @@ function show(next: number, advance = false) {
     byId('event').animate([{transform:'translateY(5px)'},{transform:'translateY(0)'}], {duration:240})
   }
   if (!advance || next === 4) stop()
-  else timer = window.setTimeout(() => show(position + 1, true), 4000)
+  else {
+    const words = [step.title, step.body, step.output].join(' ').trim().split(/\s+/).length
+    timer = window.setTimeout(() => show(position + 1, true), Math.max(6000, words * 260))
+  }
 }
 
 function choose(g: number, s: number, n: number, historyUpdate = true) {
@@ -135,7 +139,8 @@ byId('prev').onclick = () => show(position - 1)
 byId('next').onclick = () => show(position + 1)
 play.onclick = () => {
   if (timer) return stop()
-  if (!visible) scene.scrollIntoView({block:'center'})
+  if (matchMedia('(width < 720px)').matches) scene.scrollIntoView({block:'start'})
+  else if (!visible) scene.scrollIntoView({block:'center'})
   play.innerHTML = symbols('pause') + 'Pause'
   scene.classList.add('playing')
   show(position === 4 ? 0 : position, true)
