@@ -1,98 +1,30 @@
-# qxp space — `qxpspace.com`
+# QXP1 Explore
 
-Jakub Sládek's personal **digital dimension** for the **qxp** brand — global, in English.
-PlayStation jewel-case × psychedelic CRT/VHS glitch, an audio-reactive visualizer
-wired to a 60-minute space-funk mix, a PS-menu hub of links, an honest look at how
-the AI agent workflow runs, and the portfolio.
+An English, static guide to the QXP1 workflow with Claude Code, Codex and T3. The root and the original Explore URL open the same map. No gesture, sign-in or audio is required. The festival examples, decisions and project status are fictional. All simulations run in the browser.
 
-> Experience the Unknown. — `33.0°N · 110.1°W`
+## Local development
 
-## The experience
+Use Bun and a recent Node 22 release. To run the browser checks, provide Chromium via the CHROMIUM_PATH environment variable or install the matching Chromium build with the Playwright Core CLI.
 
-- **PRESS START gate + disc selector** — browsers block audio before a user gesture,
-  so the site opens on a PlayStation-style splash. ◄ ► (or ←/→) switch discs:
-  **qxp** (home) → **Explore** → **Portfolio**. The click unlocks the `AudioContext`,
-  starts the music and fires a glitch "boot" transition.
-- **Glitch hero** — `WELCOME TO qxp space` with RGB channel-split, the cover art
-  rendered to a canvas with chromatic aberration + datamosh slices, framed as a qxp
-  jewel case.
-- **Audio-reactive layer** — a Web Audio `AnalyserNode` drives glitch intensity, the
-  starfield and CSS custom properties (`--bass`, `--level`, `--glitch`).
-- **Signals hub** — **YouTube** `@officialAIDHD`, **Twitch** `thetedotgg`,
-  **GitHub** `qxp1X`.
-- **Explore** (`/explore/`) — an animated `pipeline.map` of one real task (voice note →
-  brief → T3 Code thread → Claude Code → helpers → noindex preview → verify → critics →
-  human approval), the step-by-step path, the crew, the stop lines, and a sanitized
-  skills pack (`public/explore/pack/`, zipped by `bun run pack`), MIT-licensed — see
-  `public/explore/pack/LICENSE`.
-- **Portfolio** (`/portfolio/`) and **Privacy** (`/privacy/`) share the same shell;
-  in-app links are soft navigations, so the music never stops.
-- **Mobile + a11y** — effects scale down on small screens and everything respects
-  `prefers-reduced-motion` (the Explore map then shows fully lit with a play button).
-
-## Privacy by construction
-
-- No cookies, analytics, ads or embedded third-party players.
-- Fonts (Orbitron, VT323 — OFL-1.1) are self-hosted via `@fontsource`.
-- The only client-side storage is `qxp:volume` in **sessionStorage**, written only
-  after the visitor moves the volume slider.
-- No backend and no third-party calls from the browser; `/api/` is 404.
-
-## Tech stack
-
-- **Vite** + **TypeScript** (vanilla — no framework), **Tailwind CSS v4** + custom CSS
-- **Web Audio API** (`AnalyserNode`) for the reactive visualizer
-- **Bun** as package manager / runtime
-- **Docker + nginx** serving the static `dist/`
-
-## Develop
-
-```bash
-bun install
-bun run dev            # http://localhost:5173
-bun run build          # type-checks (tsc) then builds to dist/
-bun run build:preview  # same, but every page gets <meta name="robots" content="noindex">
-bun run pack           # rebuild public/explore/qxp-agent-workflow-pack.zip from public/explore/pack/
+```sh
+bun install --frozen-lockfile
+bun run dev
+bun run build
+bun run test
 ```
 
-## Assets
+The tests start a local preview of the production output, check both themes and five viewport sizes, compare all steps against the text guide and test controls, accessibility, downloads and the contact link. No email is sent. Set QXP_SHOTS to a separate output directory to keep screenshots.
 
-- `public/cover.png` — the jewel-case cover art.
-- `public/audio/playlist.mp3` — the soundtrack (~57 MB, committed so the Docker image
-  serves it). Swap this file to change the music.
+## Content and distribution
 
-## Deploy
+- Edit the scenario data in src/maps.ts. The build renders the complete text of every scenario at /guide/ and the first map in both entry documents. Interactive views and the text guide use the same definitions. Update the corresponding illustration and exercise when adding a step.
+- Vite publishes only the current entries, bundled assets and the curated site/ tree. The earlier public/ folder contains legacy material including third-party media. It is intentionally excluded from the build. Do not serve the source checkout or overlay it on the static files.
+- /portfolio/ covers the public examples. The QXP Status link opens the visitor’s own email app. No status service, server-side form, account or tracking code is connected.
+- The separate agent kit is a pinned source snapshot at the original ZIP path. Its MIT license applies to the kit only. To compare it to a local checkout, run `bun run pack /path/to/kit --check`. To prepare a new snapshot, update the pinned revision in scripts/build-pack.mjs, run the command without --check and verify the resulting archive before release. The site build needs no access to the other repository.
+- Self-hosted Bricolage Grotesque, Source Sans 3 and IBM Plex Mono include their OFL notices in site/licenses/.
 
-Multi-stage build (Bun → static `dist/` → nginx):
+## Build modes
 
-```bash
-docker build -t qxpspace .
-docker run --rm -p 8080:80 qxpspace   # http://localhost:8080
-```
+`bun run build:preview` adds robots exclusion metadata to all five pages. With the Dockerfile, NOINDEX=true also emits a blocking robots file and a response header. The production build uses the default mode. Supply SOURCE_COMMIT to stamp version.json. Verify both the version and the content of each route.
 
-`nginx.conf` adds gzip, long-cache for hashed assets, range requests for the audio,
-security headers on every location (`nginx-headers.conf`), `/healthz`, `/version.json`
-and an SPA fallback — except `/.well-known/matrix/*`, which gets a JSON 404 so it can
-never be answered by the HTML shell (in production that path is routed to the Matrix
-service before this container). On Coolify, point a build pack at the `Dockerfile` and
-map port `80`.
-
-**Test preview (noindex):** `--build-arg NOINDEX=true` adds the robots meta tag, an
-`X-Robots-Tag` header and a disallow-all `robots.txt`. `deploy/release.sh` ships the
-current commit to a separate Coolify service (see `deploy/preview.env.example`); it
-never touches the production service or DNS.
-
-## License
-
-Only the skills pack in `public/explore/pack/` (and the zip built from it) is licensed,
-under MIT. The rest of the site — code, texts, `public/cover.png` and
-`public/audio/playlist.mp3` — is not covered by that license; the cover art and the mix
-are third-party works (see Credits).
-
-## Credits
-
-Music and visual inspiration: [The Funkyverse](https://www.youtube.com/@thefunkyverse24) —
-the mix is [“This playlist came from another timeline”](https://www.youtube.com/watch?v=Z0f1szlfFYk)
-on YouTube. Go show them some love.
-
-A **qxp** production · Experience the Unknown.
+The container serves dist/ with nginx. Existing health checks, security headers, log rotation and the separate Matrix discovery handling remain in place. Domain routing and any legacy redirects belong to the edge or the old service. The new image must not redirect its own requests.

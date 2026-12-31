@@ -1,19 +1,174 @@
-/**
- * explore.ts — entry for the /explore route (deep link / first document load).
- *
- * The page content is static HTML; this just boots the shared shell + router as
- * the "explore" route. In-app switches between pages are soft navigations handled
- * by boot.ts (no reload).
- */
+import './shell'
+import { mountLab } from './lab'
+import { guides } from './maps'
+import { number, scenarios, stations, symbols } from './views'
 
-import { bootExperience } from "./boot";
+const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
+const picker = byId<HTMLSelectElement>('picker')
+const seek = byId<HTMLInputElement>('seek')
+const play = byId('play')
+const scene = document.querySelector<HTMLElement>('.scene')!
+const path = document.querySelector<SVGPathElement>('#route')!
+const packet = document.querySelector<SVGCircleElement>('#packet')!
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+let map = 0
+let example = 0
+let position = 0
+let timer = 0
+let frame = 0
+let distance = 0
+let visible = false
 
-function init(): void {
-  bootExperience({ coverSrc: "/cover.png", current: "explore" });
+function mark(at: number) {
+  distance = at
+  const p = path.getPointAtLength(at * path.getTotalLength())
+  packet.setAttribute('cx', String(p.x))
+  packet.setAttribute('cy', String(p.y))
+  scene.style.setProperty('--travel', String(at * 100))
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", init, { once: true });
-} else {
-  init();
+function connect(target: number) {
+  cancelAnimationFrame(frame)
+  const from = distance
+  if (reduced.matches || !visible || from === target) return mark(target)
+  const start = performance.now()
+  function tick(now: number) {
+    const t = Math.min(1, Math.max(0, (now - start) / 550))
+    mark(from + (target - from) * (t * t * (3 - 2 * t)))
+    if (t < 1) frame = requestAnimationFrame(tick)
+  }
+  frame = requestAnimationFrame(tick)
 }
+
+function stop() {
+  clearTimeout(timer)
+  timer = 0
+  play.innerHTML = position === 4 ? symbols('replay') + 'Replay' : symbols('play') + '<span>Play<span class="flow-word"> flow</span></span>'
+  scene.classList.remove('playing')
+}
+
+function show(next: number, advance = false) {
+  if (next < 0 || next > 4) return
+  position = next
+  const step = guides[map].scenarios[example].steps[next]
+  byId('stations').querySelectorAll('button').forEach((el, i) => {
+    if (i === next) el.setAttribute('aria-current','step')
+    else el.removeAttribute('aria-current')
+    el.classList.toggle('past', i < next)
+  })
+  byId('index').textContent = number(next)
+  byId('kind').textContent = number(next) + ' · ' + step.label
+  for (const id of ['title','body','output'] as const) byId(id).textContent = step[id]
+  byId('prev').setAttribute('aria-disabled', String(next === 0))
+  byId('next').setAttribute('aria-disabled', String(next === 4))
+  seek.value = String(next + 1)
+  seek.setAttribute('aria-valuetext', `${next + 1} of 5, ${step.label}`)
+  seek.style.setProperty('--progress', next * 25 + '%')
+  connect(next / 4)
+  if (visible && !reduced.matches) {
+    byId('event').animate([{transform:'translateY(5px)'},{transform:'translateY(0)'}], {duration:240})
+  }
+  if (!advance || next === 4) stop()
+  else timer = window.setTimeout(() => show(position + 1, true), 4000)
+}
+
+function choose(g: number, s: number, n: number, historyUpdate = true) {
+  const guide = guides[g]
+  const current = guide.scenarios[s]
+  const sameGuide = g === map
+  map = g
+  example = s
+  picker.value = String(map)
+  document.querySelectorAll('[data-map]').forEach((el,i) => el.setAttribute('aria-pressed',String(i===map)))
+  byId('map-title').textContent = guide.title
+  byId('about').textContent = guide.description
+  const cases = byId('cases')
+  if (sameGuide && cases.contains(document.activeElement)) {
+    cases.querySelectorAll('button').forEach((btn, i) => btn.setAttribute('aria-pressed',String(i === s)))
+  } else cases.innerHTML = scenarios(g,s)
+  cases.hidden = guide.scenarios.length < 2
+  byId('stations').innerHTML = stations(g,s,n)
+  const hash = '#' + guide.id + '-' + (s + 1)
+  byId('text').setAttribute('href','/guide/' + hash)
+  if (historyUpdate) history.replaceState(null, '', hash)
+  show(Math.min(n,current.steps.length - 1))
+  mountLab(g,s,index => choose(g,index,position))
+}
+
+function followLink(initial = false) {
+  const [id, number] = location.hash.slice(1).split('-')
+  const index = guides.findIndex(g => g.id === id)
+  if (index < 0) {
+    if (initial) choose(0,0,0,false)
+    return
+  }
+  const choice = Number(number) - 1
+  choose(index, guides[index].scenarios[choice] ? choice : 0, 0, false)
+  document.querySelector('.atlas')!.scrollIntoView()
+}
+
+document.querySelector('.maps')!.addEventListener('click', event => {
+  const button = (event.target as Element).closest<HTMLButtonElement>('[data-map]')
+  if (button) choose(Number(button.dataset.map),0,0)
+})
+picker.onchange = () => choose(Number(picker.value),0,0)
+byId('cases').onclick = event => {
+  const button = (event.target as Element).closest<HTMLButtonElement>('[data-case]')
+  if (button) choose(map,Number(button.dataset.case),position)
+}
+byId('stations').onclick = event => {
+  const button = (event.target as Element).closest<HTMLButtonElement>('.station')
+  if (button) show(Number(button.dataset.step))
+}
+byId('stations').onkeydown = event => {
+  const buttons = Array.from(byId('stations').querySelectorAll('button'))
+  const active = buttons.indexOf(event.target as HTMLButtonElement)
+  const to = ({ ArrowLeft:active-1, ArrowRight:active+1, Home:0, End:4 } as Record<string,number>)[event.key]
+  if (buttons[to]) {
+    event.preventDefault()
+    buttons[to].focus()
+    show(to)
+  }
+}
+seek.oninput = () => show(seek.valueAsNumber - 1)
+byId('prev').onclick = () => show(position - 1)
+byId('next').onclick = () => show(position + 1)
+play.onclick = () => {
+  if (timer) return stop()
+  if (!visible) scene.scrollIntoView({block:'center'})
+  play.innerHTML = symbols('pause') + 'Pause'
+  scene.classList.add('playing')
+  show(position === 4 ? 0 : position, true)
+}
+
+function suspend() {
+  stop()
+  cancelAnimationFrame(frame)
+  mark(position / 4)
+}
+new IntersectionObserver(([entry]) => {
+  visible = entry.isIntersecting
+  scene.classList.toggle('visible', visible)
+  if (!visible) suspend()
+}).observe(scene)
+document.addEventListener('visibilitychange', () => { if (document.hidden) suspend() })
+reduced.onchange = suspend
+window.addEventListener('hashchange',() => followLink())
+byId('copy').onclick = async () => {
+  const command = byId('command')
+  try {
+    await navigator.clipboard.writeText(command.textContent!)
+    byId('copy').textContent = 'Copied'
+  } catch {
+    const range = document.createRange()
+    range.selectNodeContents(command)
+    const selection = window.getSelection()
+    selection?.removeAllRanges()
+    selection?.addRange(range)
+    byId('copy').textContent = 'Select and copy the command above'
+  }
+}
+followLink(true)
+new IntersectionObserver(([entry]) => {
+  byId('lab').classList.toggle('visible',entry.isIntersecting)
+}).observe(byId('lab'))
