@@ -139,7 +139,7 @@ byId('prev').onclick = () => show(position - 1)
 byId('next').onclick = () => show(position + 1)
 play.onclick = () => {
   if (timer) return stop()
-  if (matchMedia('(width < 720px)').matches) scene.scrollIntoView({block:'start'})
+  if (matchMedia('(max-width: 720px)').matches) scene.scrollIntoView({block:'start'})
   else if (!visible) scene.scrollIntoView({block:'center'})
   play.innerHTML = symbols('pause') + 'Pause'
   scene.classList.add('playing')
