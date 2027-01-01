@@ -9,6 +9,8 @@ const photos = process.env.QXP_SHOTS
 if (photos) await mkdir(photos, { recursive:true })
 const server = await preview({ preview:{ host:'localhost', port:43971, strictPort:false } })
 const url = server.resolvedUrls.local[0]
+const repository = 'https://github.com/qxp1X/qxp-agent-setup'
+const prompt = `Read the README at ${repository}. Show me your plan, then install the setup in this project. Back up existing files and ask before overwriting anything.`
 const failures = []
 let browser
 const keep = async (target,name,fullPage=false) => {
@@ -39,8 +41,12 @@ async function layout(page, name) {
     const bad = []
     if (document.documentElement.scrollWidth > innerWidth) bad.push('page overflow')
     for (const img of document.images) if (!img.naturalWidth) bad.push('image')
-    for (const el of document.querySelectorAll('button,summary,h1,h2,.caption,.result')) {
+    for (const el of document.querySelectorAll('button,summary,h1,h2,.caption,.result,header,footer,.sample,#prompt')) {
       if (el.clientWidth && el.scrollWidth > el.clientWidth + 2) bad.push(el.className || el.id || el.tagName)
+    }
+    for (const el of document.querySelectorAll('nav a,.mast button')) {
+      const {x,right} = el.getBoundingClientRect()
+      if (x < 0 || right > innerWidth) bad.push('header overflow')
     }
     for (const el of document.querySelectorAll('.eyebrow, small, .caption, .monitor span')) {
       if (el.getClientRects().length && parseFloat(getComputedStyle(el).fontSize)<12) bad.push('small label')
@@ -70,12 +76,22 @@ async function matrix() {
       assert.equal(await $('.station').count(),5)
       assert.equal(await $('.station[aria-current="step"]').getAttribute('data-step'),'0')
       assert.match(await $('#about').innerText(),/festival/i)
+      assert.equal(await $('.station').first().getAttribute('aria-label'),'Step 1, Grok Bot')
+      assert.equal(await $('.station').nth(1).getAttribute('aria-label'),'Step 2, T3')
+      assert.match(await $('#body').innerText(),/Grok Bot.*T3/)
+      assert.equal(await $('#prompt').textContent(),prompt)
+      assert.match(await $('#setup').innerText(),/Grok Bot is optional/)
+      for (const area of ['header','footer','#setup']) {
+        const link = $(area+' a[href="'+repository+'"]')
+        assert(await link.isVisible(),area+' GitHub link')
+      }
       await layout(p,prefix)
       await keep(p,prefix+'-first')
       await keep(p,prefix+'-full',true)
       if ([390,1440].includes(width)) await accessibility(p,prefix)
       await $('#next').tap()
       assert.equal(await $('#index').innerText(),'02')
+      assert.match(await $('#body').innerText(),/dispatcher in T3/)
       await $('.station').nth(3).tap()
       assert.equal(await $('#seek').inputValue(),'4')
       await $('#prev').tap()
@@ -100,9 +116,18 @@ async function matrix() {
       await $('[data-case="1"]').tap()
       assert.equal(await gate(),'0deg')
       for (const i of [2,3]) assert.equal(await badge(i),'"–"')
+      if (width===320 || width===390) {
+        await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}))
+        await $('#copy').tap()
+        assert.equal(await p.evaluate(()=>window.getSelection().toString()),prompt)
+        await layout(p,prefix+'-manual-copy')
+        await keep($('#setup'),prefix+'-manual-copy')
+      }
       await $('#text').tap()
       await p.waitForURL(url+'guide/#approvals-2',{waitUntil:'load'})
       assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).colorScheme),theme==='light'?'dark':'light')
+      assert.match(await $('#journey-1').innerText(),/Grok Bot[\s\S]*T3/)
+      await layout(p,prefix+'-guide')
       await p.close()
       console.log('Checked',prefix)
     }
@@ -133,6 +158,7 @@ async function flows() {
     a=>[a.id, Array.from(a.querySelectorAll('ol li'), el=>el.textContent)])))
   assert.equal(Object.keys(expected).length,15)
   assert.equal(await transcript.locator('article ol li').count(),75)
+  for (const [id,steps] of Object.entries(expected)) assert(steps.some(step=>step.includes('Grok Bot')),id)
   await layout(transcript,'Text guide without scripts')
   await keep(transcript,'text-guide')
   await transcript.close()
@@ -184,19 +210,29 @@ async function flows() {
   assert.equal(await $('#status a').getAttribute('href'),'mailto:jakub@jakubsladek.cz?subject=QXP%20Status%20request')
   assert.match(await $('#status .monitor').innerText(), /fictional data/i)
   await keep($('#status'),'status-detail')
-  const [dl] = await Promise.all([p.waitForEvent('download'),$('#setup a').click()])
-  assert.deepEqual(await readFile(await dl.path()),await readFile('site/explore/qxp-agent-workflow-pack.zip'))
+  const zip = await p.request.get(url+'explore/qxp-agent-workflow-pack.zip')
+  assert.equal(zip.status(),200)
+  assert.deepEqual(await zip.body(),await readFile('site/explore/qxp-agent-workflow-pack.zip'))
   await p.context().grantPermissions(['clipboard-write','clipboard-read'])
-  await $('#copy').click()
-  await p.waitForFunction(()=>document.querySelector('#copy').textContent==='Copied')
-  assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),await $('#command').textContent())
-  await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}))
-  await $('#copy').click()
-  assert.match(await $('#copy').innerText(),/Select and copy/)
-  assert.equal(await p.evaluate(()=>window.getSelection().toString()),await $('#command').textContent())
-  await keep($('#setup'),'clipboard-unavailable')
+  const copy = p.getByRole('button',{name:'Copy prompt for your AI agent',exact:true})
+  const status = $('#setup [role="status"]')
+  await copy.focus()
+  await p.keyboard.press('Enter')
+  await p.getByRole('status').filter({hasText:'Copied'}).waitFor()
+  assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),prompt)
+  assert.equal(await status.innerText(),'Copied')
+  await keep($('#setup'),'clipboard-copied')
+  for (const error of ['denied','unavailable']) {
+    await p.evaluate(error=>Object.defineProperty(navigator,'clipboard',{configurable:true,
+      value:error==='denied' ? {writeText:async()=>{throw new DOMException('Denied','NotAllowedError')}} : undefined
+    }),error)
+    await copy.tap()
+    assert.match(await status.innerText(),/Prompt selected/)
+    assert.equal(await p.evaluate(()=>window.getSelection().toString()),prompt)
+    await keep($('#setup'),'clipboard-'+error)
+  }
   await p.close()
-  console.log('Verified 75 steps, transcript, 7 experiments, keyboard, touch, deep links, status, ZIP and clipboard')
+  console.log('Verified 75 steps, transcript, 7 experiments, keyboard, touch, deep links, status, legacy ZIP and clipboard')
 }
 
 async function sharing() {
@@ -212,6 +248,17 @@ async function sharing() {
     assert.equal(await meta('image'),'https://qxp1.com/share.png')
     assert.equal(await meta('image:width'),'1200')
     assert.equal(await meta('image:height'),'630')
+    for (const area of ['header','footer']) {
+      const link = p.locator(area).getByRole('link',{name:'GitHub'})
+      assert.equal(await link.getAttribute('href'),repository)
+      assert(await link.isVisible())
+    }
+    assert.equal(await p.locator('a[download],a[href*=".zip"]').count(),0)
+    if (!path || path==='explore/') {
+      assert.equal(await p.locator('#setup a').getAttribute('href'),repository)
+      assert.equal(await p.locator('#prompt').textContent(),prompt)
+      assert.equal(await p.locator('#copy').isVisible(),false)
+    }
     await p.close()
   }
   console.log('Verified static share previews on all five pages')
@@ -265,24 +312,49 @@ async function motion() {
   await p.locator('#status').scrollIntoViewIfNeeded()
   await p.waitForFunction(()=>document.querySelector('#play').textContent.includes('Play flow'))
   await p.locator('.board').scrollIntoViewIfNeeded()
-  const words = await p.evaluate(()=>['title','body','output'].map(id=>document.getElementById(id).textContent).join(' ').trim().split(/\s+/).length)
-  const duration = Math.max(6000,words*260)
-  const start = await p.evaluate(()=>performance.now())
+  await p.locator('.station').first().press('Enter')
   await play.tap()
   const top = await p.locator('.scene').evaluate(el=>el.getBoundingClientRect().top)
   assert(top>=0 && top<=21)
-  await p.waitForFunction(()=>document.querySelector('#index').textContent==='02',null,{timeout:duration+3000})
-  assert(await p.evaluate(()=>performance.now()) - start >= duration)
+  await p.waitForFunction(()=>document.querySelector('#index').textContent==='02',null,{timeout:1200})
+  assert.equal(await p.locator('#event').getAttribute('aria-busy'),'true')
   const size = await p.locator('#packet').evaluate(el=>[el.offsetWidth,el.offsetHeight])
   assert.deepEqual(size,[10,10])
-  await play.tap()
+  // Tap the current button centre without waiting for its hover transition to settle.
+  const box = await play.boundingBox()
+  assert(box)
+  await p.touchscreen.tap(box.x+box.width/2,box.y+box.height/2)
+  assert.equal(await p.locator('#index').innerText(),'02')
+  assert.equal(await p.locator('#event').getAttribute('aria-busy'),null)
+  await p.waitForTimeout(500)
   assert.equal(await p.locator('#index').innerText(),'02')
   await p.locator('.station').last().tap()
+  assert.match(await play.textContent(),/Replay/)
+  const start = await play.evaluate(el=>{el.click();return performance.now()})
+  assert.equal(await p.locator('#index').innerText(),'01')
+  const elapsed = await p.evaluate(start=>new Promise(resolve=>{
+    const watch = () => {
+      if(document.querySelector('.scene').style.getPropertyValue('--travel')==='100') resolve(performance.now()-start)
+      else if(performance.now()-start>3000) resolve(Infinity)
+      else requestAnimationFrame(watch)
+    }
+    watch()
+  }),start)
+  assert(elapsed>=1500 && elapsed<2200,'Unexpected full playback time: '+elapsed)
+  assert.equal(await p.locator('#index').innerText(),'05')
   assert.match(await play.textContent(),/Replay/)
   await play.tap()
   assert.equal(await p.locator('#index').innerText(),'01')
   await p.emulateMedia({reducedMotion:'reduce'})
-  await p.waitForFunction(()=>document.querySelector('#play').textContent.includes('Play flow'))
+  await p.waitForFunction(()=>document.querySelector('#play').textContent.includes('Reset'))
+  assert.equal(await p.locator('#index').innerText(),'05')
+  await play.tap()
+  assert.equal(await p.locator('#index').innerText(),'01')
+  assert.deepEqual(await play.evaluate(el=>{
+    el.click()
+    return [document.querySelector('#index').textContent,
+      document.querySelector('.scene').style.getPropertyValue('--travel'),document.getAnimations().length]
+  }),['05','100',0])
   await p.close()
   console.log('Verified playback, pause, replay, offscreen and motion preference changes')
 }

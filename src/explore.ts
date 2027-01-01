@@ -10,7 +10,11 @@ const play = byId('play')
 const scene = document.querySelector<HTMLElement>('.scene')!
 const path = document.querySelector<SVGPathElement>('#route')!
 const packet = byId('packet')
+const detail = byId('event')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+// Playback gives a quick overview. Select any station to read it at your own pace.
+const stepInterval = 390
+const travelTime = 190
 let map = 0
 let example = 0
 let position = 0
@@ -18,6 +22,7 @@ let timer = 0
 let frame = 0
 let distance = 0
 let visible = false
+let reveal: Animation | undefined
 
 function mark(at: number) {
   distance = at
@@ -34,7 +39,7 @@ function connect(target: number) {
   if (reduced.matches || !visible || from === target) return mark(target)
   const start = performance.now()
   function tick(now: number) {
-    const t = Math.min(1, Math.max(0, (now - start) / 550))
+    const t = Math.min(1, Math.max(0, (now - start) / travelTime))
     mark(from + (target - from) * (t * t * (3 - 2 * t)))
     if (t < 1) frame = requestAnimationFrame(tick)
   }
@@ -44,8 +49,11 @@ function connect(target: number) {
 function stop() {
   clearTimeout(timer)
   timer = 0
-  play.innerHTML = position === 4 ? symbols('replay') + 'Replay' : symbols('play') + '<span>Play<span class="flow-word"> flow</span></span>'
+  play.innerHTML = position === 4
+    ? symbols('replay') + (reduced.matches ? 'Reset' : 'Replay')
+    : symbols('play') + '<span>Play<span class="flow-word"> flow</span></span>'
   scene.classList.remove('playing')
+  detail.removeAttribute('aria-busy')
 }
 
 function show(next: number, advance = false) {
@@ -66,14 +74,12 @@ function show(next: number, advance = false) {
   seek.setAttribute('aria-valuetext', `${next + 1} of 5, ${step.label}`)
   seek.style.setProperty('--progress', next * 25 + '%')
   connect(next / 4)
+  reveal?.cancel()
   if (visible && !reduced.matches) {
-    byId('event').animate([{transform:'translateY(5px)'},{transform:'translateY(0)'}], {duration:240})
+    reveal = detail.animate([{transform:'translateY(4px)'},{transform:'translateY(0)'}], {duration:150})
   }
   if (!advance || next === 4) stop()
-  else {
-    const words = [step.title, step.body, step.output].join(' ').trim().split(/\s+/).length
-    timer = window.setTimeout(() => show(position + 1, true), Math.max(6000, words * 260))
-  }
+  else timer = window.setTimeout(() => show(position + 1, true), stepInterval)
 }
 
 function choose(g: number, s: number, n: number, historyUpdate = true) {
@@ -141,14 +147,19 @@ play.onclick = () => {
   if (timer) return stop()
   if (matchMedia('(max-width: 720px)').matches) scene.scrollIntoView({block:'start'})
   else if (!visible) scene.scrollIntoView({block:'center'})
+  if (reduced.matches) return show(position === 4 ? 0 : 4)
   play.innerHTML = symbols('pause') + 'Pause'
   scene.classList.add('playing')
+  // Announce the result or the paused step, not a queue of intermediate paragraphs.
+  detail.setAttribute('aria-busy','true')
+  if (position === 4) mark(0)
   show(position === 4 ? 0 : position, true)
 }
 
 function suspend() {
   stop()
   cancelAnimationFrame(frame)
+  reveal?.cancel()
   mark(position / 4)
 }
 new IntersectionObserver(([entry]) => {
@@ -157,20 +168,33 @@ new IntersectionObserver(([entry]) => {
   if (!visible) suspend()
 }).observe(scene)
 document.addEventListener('visibilitychange', () => { if (document.hidden) suspend() })
-reduced.onchange = suspend
+reduced.onchange = () => {
+  if (reduced.matches && timer) show(4)
+  else suspend()
+}
 window.addEventListener('hashchange',() => followLink())
 byId('copy').onclick = async () => {
-  const command = byId('command')
+  const prompt = byId('prompt')
+  const status = byId('copy-status')
+  const copy = byId<HTMLButtonElement>('copy')
+  if (copy.getAttribute('aria-disabled') === 'true') return
+  copy.setAttribute('aria-disabled','true')
+  status.textContent = ''
   try {
-    await navigator.clipboard.writeText(command.textContent!)
-    byId('copy').textContent = 'Copied'
+    await navigator.clipboard.writeText(prompt.textContent!)
+    status.textContent = 'Copied'
   } catch {
+    prompt.focus({preventScroll:true})
     const range = document.createRange()
-    range.selectNodeContents(command)
+    range.selectNodeContents(prompt)
     const selection = window.getSelection()
     selection?.removeAllRanges()
     selection?.addRange(range)
-    byId('copy').textContent = 'Select and copy the command above'
+    status.textContent = selection?.toString() === prompt.textContent
+      ? 'Prompt selected. Copy it manually.'
+      : 'Select the prompt above and copy it manually.'
+  } finally {
+    copy.removeAttribute('aria-disabled')
   }
 }
 followLink(true)

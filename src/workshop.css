@@ -10,7 +10,7 @@
 :root {
   color-scheme: dark;
   --bg: #15161a; --ink: #fbfaf6; --muted: #bdc0ca; --panel: #202127; --well: #191a1f;
-  --rule: #404149; --dot: #454750; --accent: #ff9161; --active: #ffdb59; --ring: #88dafa;
+  --rule: #404149; --dot: #454750; --accent: #ff9161; --ring: #88dafa;
   --black: #19191f; --orange: #ff854c; --mint: #76e3bd;
   --headline: "Bricolage Grotesque", system-ui, sans-serif;
   --mono: "IBM Plex Mono", monospace;
@@ -22,13 +22,13 @@
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #f7f4ed; --ink: #191920; --muted: #51515e; --panel: #fffef9; --well: #f3efe6;
-  --rule: #cac6bb; --dot: #d3cec2; --accent: #a4380b; --active: #773810; --ring: #0057b7;
+  --rule: #cac6bb; --dot: #d3cec2; --accent: #a4380b; --ring: #0057b7;
 }
 @media (prefers-color-scheme:light) {
   :root:not([data-theme]) {
     color-scheme: light;
     --bg: #f7f4ed; --ink: #191920; --muted: #51515e; --panel: #fffef9; --well: #f3efe6;
-    --rule: #cac6bb; --dot: #d3cec2; --accent: #a4380b; --active: #773810; --ring: #0057b7;
+    --rule: #cac6bb; --dot: #d3cec2; --accent: #a4380b; --ring: #0057b7;
   }
 }
 * { box-sizing:border-box }
@@ -51,10 +51,11 @@ header {border-bottom:1px solid var(--rule)}
 .mast a,footer a {min-height:44px;text-decoration:none}
 .mast a:hover,footer a:hover {text-decoration:underline}
 .mast .brand {margin-right:auto;font-size:2rem;letter-spacing:-.05em;text-decoration:none;color:var(--ink);padding-bottom:6px}
-.brand img {margin:5px 9px 0 0;transition:rotate .35s}
+.brand img {margin:5px 9px 0 0;transition:rotate .18s}
 .brand:hover img {rotate:-24deg}
 .brand span {color:var(--accent);margin-left:.04em}
 nav,footer {gap:clamp(18px,3vw,38px);font-size:.94rem;font-weight:650}
+nav .icon {margin-left:4px;width:1em;height:1em}
 #theme {justify-content:center;width:44px;border-radius:50%;border:1px solid var(--rule)}
 #theme:hover {background:var(--panel)}
 .moon,[data-theme="light"] .sun {display:none}
@@ -75,7 +76,7 @@ nav,footer {gap:clamp(18px,3vw,38px);font-size:.94rem;font-weight:650}
 .maps {justify-content:space-between;gap:2px;margin-bottom:12px}
 .maps button {display:flex;align-items:center;gap:.45rem;justify-content:center;flex:1 0 auto;color:var(--muted);font-weight:650;border-radius:10px;position:relative}
 .maps small {color:var(--muted);opacity:.88;font-size:.67rem}
-.maps button:hover,#cases button:hover,.controls button:not(.vinyl):hover,#copy:hover {background:var(--rule);color:var(--ink)}
+.maps button:hover,#cases button:hover,.controls button:not(.vinyl):hover {background:var(--rule);color:var(--ink)}
 .maps [aria-pressed=true],.maps [aria-pressed=true]:hover {background:#ffda50;color:var(--black);transform:rotate(-2deg);box-shadow:inset 0 0 0 3px #fff,0 2px 0 #1113}
 .maps [aria-pressed=true] small {color:inherit;opacity:1}
 .compact {display:none}
@@ -101,15 +102,15 @@ nav,footer {gap:clamp(18px,3vw,38px);font-size:.94rem;font-weight:650}
 #packet {position:absolute;left:0;top:50%;transform:translate(-50%,-50%);width:10px;height:10px;border:2px solid var(--ink);border-radius:50%;background:var(--orange)}
 #stations {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative}
 .station {display:flex;align-items:center;flex-direction:column;gap:13px;border-radius:10px}
-.art {display:block;position:relative;width:var(--size);height:var(--size);transition:transform .32s cubic-bezier(.22,1.4,.51,1);transform:rotate(var(--tilt,7deg))}
+.art {display:block;position:relative;width:var(--size);height:var(--size);transition:transform .18s cubic-bezier(.22,1.4,.51,1);transform:rotate(var(--tilt,7deg))}
 .station:nth-child(odd) {--tilt:-7deg}
 .station:nth-child(3){--tilt:-2deg}
 .art svg {width:100%;height:100%;filter:drop-shadow(0 4px 1px #10112465)}
 .station:hover .art {transform:translateY(-5px) rotate(0) scale(1.05)}
 .station[aria-current] .art {transform:rotate(var(--tilt)) scale(1.13)}
 .station[aria-current] .art:before {content:'';position:absolute;inset:-1%;border-radius:50%;border:2px dashed var(--accent)}
-.playing.visible .station[aria-current] .art:before {animation:turn 18s linear infinite}
-@keyframes turn {to{transform:rotate(360deg)}}
+.playing.visible .station[aria-current] .art:before {animation:turn .2s ease-out}
+@keyframes turn {from{transform:rotate(-12deg)}}
 .station.past .art:after {content:'✓';position:absolute;bottom:2%;right:2%;height:24px;width:24px;border:2px solid var(--black);border-radius:50%;background:var(--mint);color:var(--black);font:bold 16px/24px sans-serif}
 .station.past[data-pending] .art:after {content:'–';background:var(--panel);border-color:var(--muted);color:var(--muted)}
 .caption {font-size:1.07rem;gap:7px;letter-spacing:-.02em;background:var(--well);padding:5px 9px;border-radius:6px}
@@ -141,10 +142,11 @@ nav,footer {gap:clamp(18px,3vw,38px);font-size:.94rem;font-weight:650}
 .mint {background:var(--mint)}
 .feature .note {font-size:.9rem;margin-top:12px}
 .sample,.monitor {border-radius:20px;padding:clamp(20px,2.3vw,34px);background:var(--panel);border:1px solid var(--rule)}
-.sample h3 {font-size:1.5rem;margin-bottom:12px}
+.sample h3 {font-size:1.5rem;margin-bottom:8px}
 .sample p,.monitor details {font-size:.94rem}
-#command {display:block;background:var(--well);padding:14px;border-radius:8px;margin-top:16px}
-#copy {color:var(--active);text-decoration:underline;text-underline-offset:4px;min-height:44px;margin:2px 0 10px}
+#prompt {display:block;background:var(--well);padding:14px;border-radius:8px;margin-top:16px;user-select:all;-webkit-user-select:all}
+#copy {background:#ffda50;line-height:1.18;margin-top:16px}
+#copy-status {color:var(--ink);font-weight:650;min-height:1.45em;margin-top:10px}
 .monitor {background:#141c2b;color:#f3f6ff;border:3px solid #fff;box-shadow:0 3px 0 #171720}
 .monitor>div,.monitor summary {display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
 .monitor b {font:800 1.6rem/1 var(--headline);letter-spacing:-.025em}
@@ -184,7 +186,8 @@ footer a {display:inline-flex;align-items:center}
   .mast {height:62px;gap:10px}
   .brand img {width:32px;height:32px;margin-right:4px}
   .mast .brand {font-size:1.55rem}
-  nav {gap:18px;font-size:.89rem}
+  nav {gap:14px;font-size:.89rem}
+  nav .icon {display:none}
   .hero {padding-block:25px}
   .hero h1 {font-size:clamp(2.15rem,8vw,3rem)}
   .hero img {width:27%;position:absolute;right:0;top:8%;z-index:-1}
@@ -206,7 +209,7 @@ footer a {display:inline-flex;align-items:center}
   .track {width:calc(80% - 8px);top:calc(18px + var(--size)/2);height:52px}
   .link-line,.covered {stroke-width:4}
   .station {gap:10px}
-  .caption {font:500 .73rem/1 var(--mono);padding:4px;letter-spacing:0;max-width:100%;overflow-wrap:anywhere}
+  .caption {font:700 .82rem/1.1 "Source Sans",sans-serif;padding:4px 2px;letter-spacing:0;max-width:100%;overflow-wrap:anywhere}
   .station.past .art:after {width:15px;height:15px;font-size:12px;line-height:15px}
   .controls {gap:6px;padding-block:12px}
   .controls .vinyl {min-height:44px;gap:5px;padding:7px 10px}
@@ -219,16 +222,20 @@ footer a {display:inline-flex;align-items:center}
   .result {padding:12px 15px;min-height:5.4rem}
   .feature {gap:26px}
 }
-@media(max-width:540px){
+@media(max-width:600px){
   nav a:first-child {display:none}
+  nav a span {display:none}
+}
+@media(max-width:540px){
   .hero .eyebrow {font-size:.67rem}
   .hero img {width:29%;right:-2%;top:12px}
   .hero h1 {margin-top:.22em;font-size:9.1vw}
-  .caption {font:700 .77rem/1.1 "Source Sans",sans-serif;padding:4px 2px}
+  .caption {font-size:.77rem}
   #seek {margin-inline:4px}
   #cases button {font-size:.87rem}
   .count {display:none}
-  footer {gap:4px 14px;font-size:.86rem}
+  footer {gap:4px 12px;font-size:.86rem}
+  #copy {width:100%;font-size:.94rem;padding-inline:10px}
 }
 @media(max-width:459px){
   .result {min-height:6.75rem}
@@ -241,7 +248,7 @@ footer a {display:inline-flex;align-items:center}
   .mast {gap:6px}
   .mast .brand {font-size:1.35rem}
   .mast img {width:24px;height:24px}
-  nav {gap:12px;font-size:.83rem}
+  nav {gap:10px;font-size:.83rem}
   .hero img {width:26%}
   .board {--pad:12px}
   .caption {font-size:.71rem}
@@ -250,6 +257,8 @@ footer a {display:inline-flex;align-items:center}
   .flow-word {display:none}
   .monitor summary {gap:6px}
   .monitor em {flex-basis:100%}
+  footer {gap:4px 8px;font-size:.82rem}
+  #copy {font-size:.9rem;gap:6px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after {animation:none!important;transition:none!important}
@@ -283,13 +292,13 @@ footer a {display:inline-flex;align-items:center}
 .lanes.serial span+span {grid-column:2}
 .gate {position:relative;display:block;width:60px;height:40px;border-bottom:2px solid var(--muted)}
 .gate:after {content:"";position:absolute;bottom:2px;left:8px;width:36px;height:7px;transform-origin:3px center;rotate:0deg;background:repeating-linear-gradient(45deg,#ff7845 0 6px,white 6px 12px);border:1px solid var(--black);border-radius:6px}
-.gate.open:after {rotate:-90deg;animation:open .5s ease-out}
+.gate.open:after {rotate:-90deg;animation:open .2s ease-out}
 @keyframes open {from{rotate:0deg}}
 @keyframes lay {from{transform:translateY(6px) scale(.96)}}
 @keyframes grow {from{transform:scaleX(0)}}
-.outcome span {animation:lay .32s ease-out}
-.levels .lit,.lanes span {transform-origin:left;animation:grow .44s ease-out}
-.lanes.serial span+span {animation-delay:.44s;animation-fill-mode:backwards}
+.outcome span {animation:lay .16s ease-out}
+.levels .lit,.lanes span {transform-origin:left;animation:grow .2s ease-out}
+.lanes.serial span+span {animation-delay:.1s;animation-fill-mode:backwards}
 #lab:not(.visible) * ,#lab:not(.visible) *::after {animation:none}
 @media(max-width:720px){
   #lab {grid-template-columns:1fr;gap:16px;padding:18px 14px}

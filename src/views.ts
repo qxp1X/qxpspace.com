@@ -1,6 +1,9 @@
 import { guides } from './maps'
 import { sticker } from './vinyl'
 
+const repository = 'https://github.com/qxp1X/qxp-agent-setup'
+const prompt = `Read the README at ${repository}. Show me your plan, then install the setup in this project. Back up existing files and ask before overwriting anything.`
+
 export const number = (i: number) => String(i + 1).padStart(2, '0')
 
 export function symbols(name: string) {
@@ -13,7 +16,8 @@ export function symbols(name: string) {
     book: '<path d="M3 5q4-2 9 1 5-3 9-1v14q-4-2-9 1-5-3-9-1ZM12 6v14"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>',
     moon: '<path d="M10 3a9 9 0 1 0 11 11A9 9 0 0 1 10 3Z"/>',
-    download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
+    external: '<path d="M14 4h6v6M20 4 9 15M10 5H4v15h15v-6"/>',
+    copy: '<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/>',
     mail: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M3 7l9 6 9-6"/>',
   }
   return `<svg class="icon ${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[name]}</svg>`
@@ -21,9 +25,9 @@ export function symbols(name: string) {
 
 const header = `<a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap mast"><a class="brand" href="/" aria-label="QXP1 home"><img alt="" width="42" height="42" src="/orbit.svg"/>qxp<span>1</span></a>
-<nav aria-label="Main"><a href="/#explore">Explore</a><a href="/#setup">Open setup</a><a href="/#status">QXP Status</a></nav>
+<nav aria-label="Main"><a href="/#explore">Explore</a><a href="/#setup"><span>Open&nbsp;</span>Setup</a><a href="/#status"><span>QXP&nbsp;</span>Status</a><a href="${repository}">GitHub${symbols('external')}</a></nav>
 <button id="theme" hidden aria-label="Switch light and dark themes">${symbols('sun')}${symbols('moon')}</button></div></header>`
-const footer = `<footer class="wrap"><b>QXP1</b><a href="/portfolio/">Portfolio</a><a href="/guide/">Text guide</a><a href="/privacy/">Privacy</a></footer>`
+const footer = `<footer class="wrap"><b>QXP1</b><a href="/portfolio/">Portfolio</a><a href="/guide/">Text guide</a><a href="/privacy/">Privacy</a><a href="${repository}">GitHub</a></footer>`
 
 export function mapNav(current: number) {
   return guides.map(({name}, i) =>
@@ -50,7 +54,7 @@ function explore() {
   return `<div id="explore" class="hero">
     <div><p class="eyebrow"><span class="signal">✳</span> Inside the QXP1 workflow</p>
     <h1>Claude <span class="plus">+</span> Codex</h1>
-    <p>Explore how two coding agents share a task, check each other’s work and know when to ask you.</p></div>
+    <p>Tell Grok Bot what you need. It briefs the dispatcher in T3 and keeps you posted as Claude Code and Codex build and review the change.</p></div>
     <img alt="" width="458" height="222" src="/courier.svg" fetchpriority="high"/>
   </div>
   <noscript><p>Read the seven maps and every example in the <a href="/guide/">text guide</a>.</p></noscript>
@@ -92,15 +96,16 @@ function explore() {
   </section>
   <section id="setup" class="feature">
     <div><p class="eyebrow">Open source · MIT</p><h2>Try our setup</h2>
-      <p>Give Claude Code and Codex the same ground rules. The kit includes a T3 walkthrough, worker briefs, review rules, tested Python hooks and a Coolify release checklist.</p>
-      <a class="vinyl" href="/explore/qxp-agent-workflow-pack.zip" download="qxp-agent-setup.zip">${symbols('download')}Download setup <small>ZIP</small></a>
+      <p>Give Claude Code and Codex the same project rules. The kit includes agent roles, task templates, a T3 walkthrough and optional hooks.</p>
+      <p class="note">Grok Bot is optional. The kit works without it and doesn’t install it.</p>
+      <a class="vinyl" href="${repository}">View setup on GitHub${symbols('external')}</a>
     </div>
     <div class="sample">
-      <h3>Try a handoff offline</h3>
-      <p>Unzip the kit and open a terminal in <code>qxp-agent-setup</code>. Read the tests before running them with Python 3.10 or later.</p>
-      <code id="command">python3 -I -S -B -m unittest discover -s tests -v</code>
-      <button id="copy" aria-live="polite">Copy command</button>
-      <p>Open README.md to follow a sample task from a worker’s brief to a second opinion.</p>
+      <h3>Install in your project</h3>
+      <p>Open your project in Claude Code or Codex and paste this prompt.</p>
+      <code id="prompt" tabindex="-1">${prompt}</code>
+      <button id="copy" class="vinyl">${symbols('copy')}Copy prompt for your AI agent</button>
+      <p id="copy-status" role="status" aria-atomic="true"></p>
     </div>
   </section>
   <section id="status" class="feature">
@@ -119,7 +124,7 @@ function explore() {
 
 function guideText() {
   return `<p class="eyebrow">Explore · Text guide</p><h1>Claude + Codex</h1>
-    <p>Fictional festival simulations based on our workflow. All names, events, times and outcomes in these examples are invented.</p>
+    <p>In these fictional festival examples, Grok Bot turns your request into a brief for the dispatcher in T3, tracks progress and reports back to you. It can make reversible decisions. You keep the final say on anything irreversible.</p>
     <ul>${guides.map(g=>`<li><a href="#${g.id}">${g.name}</a></li>`).join('')}</ul>
     ${guides.map(g=>`<section id="${g.id}"><h2>${g.title}</h2><p>${g.description}</p>
       ${g.scenarios.map((scenario,i)=>`<article id="${g.id}-${i+1}"><h3>${scenario.name}</h3>

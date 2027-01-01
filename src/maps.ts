@@ -24,21 +24,21 @@ export const guides: Guide[] = [
     id: 'journey',
     name: 'Journey',
     title: 'From a request to a working change',
-    description: 'Follow a festival planner’s request through the brief, the browser test and the answer they get back.',
+    description: 'Follow your festival request from Grok Bot to T3, through a browser test and back to you.',
     scenarios: [
       {
         name: 'Add a filter',
         steps: [
           {
-            label: 'Request',
+            label: 'Grok Bot',
             title: '“Can I see just the free shows?”',
-            body: 'The festival planner wants a faster way to find free shows. The dispatcher takes the request in the main conversation and gives a worker a specific job.',
+            body: 'You ask Grok Bot for a way to find free shows in the festival schedule. It turns your request into a brief, sends it to T3 and tracks progress.',
             output: 'Add a free shows filter to the festival schedule.',
           },
           {
-            label: 'Brief',
+            label: 'T3',
             title: 'What should the list show?',
-            body: 'The brief names the files the worker can edit and gives a way to check the result. In a sample schedule of six shows, two are free. Clearing the filter should bring all six back.',
+            body: 'The dispatcher in T3 assigns a worker, names the files they can edit and sets a test. Only two of six shows are free. Clearing the filter should bring all six back.',
             output: 'Six shows → two free shows → six shows again.',
           },
           {
@@ -55,8 +55,8 @@ export const guides: Guide[] = [
           },
           {
             label: 'Handoff',
-            title: 'Tell the planner what they can try',
-            body: 'The dispatcher reports what passed and where the planner can try it. The team has tested a preview. Putting it on the public site takes separate approval.',
+            title: 'Try the filter in the preview',
+            body: 'Grok Bot tells you what passed and where to try the filter. It handles reversible choices. You make irreversible decisions, including whether to publish.',
             output: '“Try Free shows in the preview. The public site is unchanged.”',
           },
         ],
@@ -65,15 +65,15 @@ export const guides: Guide[] = [
         name: 'Fix a reset',
         steps: [
           {
-            label: 'Request',
+            label: 'Grok Bot',
             title: '“Why did Saturday disappear?”',
-            body: 'The planner selects Saturday and then turns on Free shows. Suddenly Friday acts appear too. The dispatcher passes those exact steps to a worker.',
+            body: 'You tell Grok Bot that Friday acts appear when you filter Saturday’s shows by price. It puts the exact steps in a brief and sends it to T3.',
             output: 'Choose Saturday, then Free shows. Friday appears.',
           },
           {
-            label: 'Brief',
+            label: 'T3',
             title: 'Pin down the expected result',
-            body: 'The brief asks the worker to reproduce the bug and keep both choices active. Clearing the price filter should still leave Saturday selected.',
+            body: 'The dispatcher in T3 asks a worker to reproduce the bug and keep both choices active. Clearing the price filter should still leave Saturday selected.',
             output: 'Expected one free Saturday show. Got two across both days.',
           },
           {
@@ -91,7 +91,7 @@ export const guides: Guide[] = [
           {
             label: 'Handoff',
             title: 'Answer the original question',
-            body: 'The dispatcher explains what went wrong in terms the planner can check. The report says which version the worker tested and leaves the public release as a separate decision.',
+            body: 'Grok Bot follows the fix through review and explains what went wrong. It tells you which preview the worker tested. You still decide whether to publish.',
             output: '“The price filter used to clear the day. Saturday now sticks in preview.”',
           },
         ],
@@ -110,7 +110,7 @@ export const guides: Guide[] = [
           {
             label: 'Dispatch',
             title: 'One conversation, separate assignments',
-            body: 'The dispatcher in T3 keeps the main conversation open while a worker handles the timetable. The brief spells out which files belong to the worker and how to test the design.',
+            body: 'Grok Bot sends your timetable brief to T3. The dispatcher assigns Claude the layout, lists the files it can edit and specifies how to test the design.',
             output: 'Goal · Read two overlapping shows on a phone.',
           },
           {
@@ -134,7 +134,7 @@ export const guides: Guide[] = [
           {
             label: 'Report',
             title: 'Bring the findings back together',
-            body: 'The dispatcher collects both reviews. If a serious issue appears, the worker gets one combined list to fix. Here both reviewers can read the two entries.',
+            body: 'The dispatcher collects both reviews and sends any serious issues back in one list. Here both entries are readable, so Grok Bot lets you know the preview is ready.',
             output: 'Both checks complete. The timetable is ready to preview.',
           },
         ],
@@ -145,7 +145,7 @@ export const guides: Guide[] = [
           {
             label: 'Dispatch',
             title: 'Ask for Codex on a specific job',
-            body: 'This time the planner asks for Codex to redesign the timetable. The dispatcher still sets the scope and the test. The worker needs to keep the stage visible beside every show.',
+            body: 'You ask for Codex. Grok Bot includes that choice in the brief for T3. The dispatcher assigns the redesign to Codex and sets a test. Every show must keep its stage name visible.',
             output: 'Goal · Keep stage names visible beside long titles.',
           },
           {
@@ -169,7 +169,7 @@ export const guides: Guide[] = [
           {
             label: 'Report',
             title: 'Report the result in one place',
-            body: 'The dispatcher compares the reviews with the original goal. In this example the long title wraps, the stage stays visible and the planner gets one answer in the main conversation.',
+            body: 'The dispatcher compares both reviews with the original goal. Grok Bot reports the result to you. The long title wraps and the stage stays visible.',
             output: '“The full stage name is readable in the mobile preview.”',
           },
         ],
@@ -188,7 +188,7 @@ export const guides: Guide[] = [
           {
             label: 'Task',
             title: 'A single spelling correction',
-            body: 'The planner spots a misspelled word in the programme. The task is to correct that word and leave the rest of the copy alone.',
+            body: 'You point out a typo in the programme. Grok Bot asks the dispatcher in T3 to have just that word corrected.',
             output: '“Satudray” → “Saturday”',
           },
           {
@@ -223,7 +223,7 @@ export const guides: Guide[] = [
           {
             label: 'Task',
             title: 'Put the earliest show first',
-            body: 'The planner wants the existing sort menu to offer start time. If two shows start together, the menu should keep their original order.',
+            body: 'Grok Bot asks T3 to add start time to the sort menu. Your brief specifies that shows starting together should keep their original order.',
             output: 'Sort by start time, earliest first.',
           },
           {
@@ -235,7 +235,7 @@ export const guides: Guide[] = [
           {
             label: 'Model',
             title: 'Give Codex the feature',
-            body: 'The planner asks for Codex on this task. The dispatcher assigns Astra and includes a small example with two shows that start together.',
+            body: 'You requested Codex for this task. The dispatcher assigns Astra and includes a small example with two shows that start together.',
             output: 'Worker · Codex running Astra',
           },
           {
@@ -258,7 +258,7 @@ export const guides: Guide[] = [
           {
             label: 'Task',
             title: 'Who can edit a stage schedule?',
-            body: 'The planner wants each stage editor to change only the shows on their own stage. The worker must check the rule where the server accepts changes.',
+            body: 'Grok Bot passes your rule to T3. Editors may change only the shows on their own stage. The worker must check that rule where the server accepts changes.',
             output: 'Stage A editors may edit Stage A only.',
           },
           {
@@ -325,7 +325,7 @@ export const guides: Guide[] = [
           {
             label: 'Recheck',
             title: 'Ask the reviewer who found it',
-            body: 'For this small design fix, Astra checks just the repair at high effort. It passes in round two. If a blocker survives three rounds, the dispatcher decides or asks the owner. There is no fourth round.',
+            body: 'Astra checks only the fix at high effort. Grok Bot reports that it passed in round two. If a blocker survives three rounds, the dispatcher decides or asks the owner. There is no fourth round.',
             output: 'Round 2 · Keyboard selection works. Review complete.',
           },
         ],
@@ -360,7 +360,7 @@ export const guides: Guide[] = [
           {
             label: 'Finish',
             title: 'Close the review in one round',
-            body: 'Both reviewers have finished and neither found a blocking issue. With no repair to check, the dispatcher can report the result after the first round.',
+            body: 'Neither reviewer found a blocking issue. The dispatcher closes the review after one round. Grok Bot lets you know the spacing suggestion is on file.',
             output: 'Round 1 · Review complete. No second round needed.',
           },
         ],
@@ -379,7 +379,7 @@ export const guides: Guide[] = [
           {
             label: 'Proposal',
             title: 'Prepare a notice for the owner',
-            body: 'A worker drafts an update about a new opening time. Publishing it would put words in front of visitors, so the dispatcher asks the owner to approve that action.',
+            body: 'A worker drafts a notice about the opening time. Grok Bot brings you the dispatcher’s request for approval. Only you, as the owner, can authorise publication.',
             output: 'Draft · “Gates open at noon on Saturday.”',
           },
           {
@@ -414,7 +414,7 @@ export const guides: Guide[] = [
           {
             label: 'Proposal',
             title: 'Ask someone to read the draft',
-            body: 'The owner is asked to look at the new opening time in a preview. The task has a Done button so the owner can signal they finished reading.',
+            body: 'Grok Bot asks you to read the new opening time in a preview. You can tap Done to say you finished reading.',
             output: 'Task · Read the Saturday opening notice.',
           },
           {
@@ -449,7 +449,7 @@ export const guides: Guide[] = [
           {
             label: 'Proposal',
             title: 'Plan a time-sensitive update',
-            body: 'The festival wants to announce Saturday’s opening time before the evening programme goes out. The dispatcher prepares a publication request for the owner.',
+            body: 'You tell Grok Bot when the evening programme goes out. It passes the deadline to T3 so the dispatcher can prepare a publication request for you to approve.',
             output: 'Draft 3 · Saturday opening time.',
           },
           {
@@ -473,7 +473,7 @@ export const guides: Guide[] = [
           {
             label: 'Record',
             title: 'Leave an accurate status',
-            body: 'The dispatcher records the expired request and the unfinished action. A later worker can see why the draft is still waiting.',
+            body: 'The dispatcher records the expired request. Grok Bot tells you the draft is still private and asks whether you want a new request.',
             output: 'Request expired. Publication needs a new decision.',
           },
         ],
@@ -492,13 +492,13 @@ export const guides: Guide[] = [
           {
             label: 'Lookup',
             title: 'Start with the index',
-            body: 'A new session opens with a question about late shows. The worker looks up the schedule in the shared index and follows the pointer to the relevant project notes.',
+            body: 'Grok Bot passes your question about late shows to T3. In a new session, the worker looks up the schedule in the shared index and follows the link to the project notes.',
             output: 'Search · Which day owns a show that starts after midnight?',
           },
           {
             label: 'Context',
             title: 'Find the decision and the reason',
-            body: 'The project note records the planner’s choice and why it matters. In this festival, a 1 am Sunday encore belongs with the Saturday set so visitors see the whole performance together.',
+            body: 'The project note records your choice and why it matters. A 1 am Sunday encore belongs with the Saturday set so visitors see the whole performance together.',
             output: 'Decision · Keep the encore with the evening set.',
           },
           {
@@ -535,7 +535,7 @@ export const guides: Guide[] = [
           {
             label: 'Split',
             title: 'Find two independent jobs',
-            body: 'The dispatcher assigns one worker to the festival map and another to the schedule. Each has a separate goal and can start without waiting for the other.',
+            body: 'Grok Bot sends your brief to T3 and tracks both tasks. The dispatcher assigns one worker to the festival map and another to the schedule. Each can start independently.',
             output: 'Map · Label entrances. Schedule · Show stage names.',
           },
           {
@@ -570,7 +570,7 @@ export const guides: Guide[] = [
           {
             label: 'Split',
             title: 'Keep the same two assignments',
-            body: 'The map and schedule workers can still edit separate files. The part that needs extra care is when both workers want to run heavy checks.',
+            body: 'Grok Bot sends the same two requests to T3. The dispatcher assigns separate files to the map and schedule workers. Both workers need time on the same machine for tests.',
             output: 'Two edits ready for testing.',
           },
           {
@@ -588,7 +588,7 @@ export const guides: Guide[] = [
           {
             label: 'Wait', pending: true,
             title: 'A queued test has no verdict',
-            body: 'The scheduler leaves the build running. The browser job reaches its waiting limit before the build finishes. The worker records that the test never ran and leaves the result open.',
+            body: 'The browser job reaches its waiting limit while the build is still running. The worker records that the test never ran. Grok Bot lets you know the check is still due.',
             output: 'Wait limit reached · Browser check still due.',
           },
           {
