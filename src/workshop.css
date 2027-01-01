@@ -55,7 +55,7 @@ header {border-bottom:1px solid var(--rule)}
 .brand:hover img {rotate:-24deg}
 .brand span {color:var(--accent);margin-left:.04em}
 nav,footer {gap:clamp(18px,3vw,38px);font-size:.94rem;font-weight:650}
-nav .icon {margin-left:4px;width:1em;height:1em}
+nav .icon,footer .icon {margin-left:4px;width:1em;height:1em}
 #theme {justify-content:center;width:44px;border-radius:50%;border:1px solid var(--rule)}
 #theme:hover {background:var(--panel)}
 .moon,[data-theme="light"] .sun {display:none}
@@ -131,7 +131,7 @@ nav .icon {margin-left:4px;width:1em;height:1em}
 #seek::-moz-range-thumb {background:var(--orange);border:3px solid #fff;border-radius:50%}
 .count {font-size:.81rem;color:var(--muted);letter-spacing:0}
 .count b,#kind {color:var(--accent)}
-#event {border-top:1px solid var(--rule);padding:24px var(--pad);display:grid;grid-template-columns:1.55fr 1fr;gap:4%;align-items:center;min-height:210px}
+#event {border-top:1px solid var(--rule);padding:24px var(--pad);display:grid;grid-template-columns:1.55fr 1fr;gap:4%;align-items:start;min-height:210px}
 #event h3 {font-size:1.45rem;margin:.32em 0}
 .result {background:var(--well);padding:18px 22px;border-radius:14px;border-left:4px solid var(--accent)}
 .result p,code {font:500 .85rem/1.55 var(--mono);overflow-wrap:anywhere}
@@ -144,7 +144,26 @@ nav .icon {margin-left:4px;width:1em;height:1em}
 .sample,.monitor {border-radius:20px;padding:clamp(20px,2.3vw,34px);background:var(--panel);border:1px solid var(--rule)}
 .sample h3 {font-size:1.5rem;margin-bottom:8px}
 .sample p,.monitor details {font-size:.94rem}
-#prompt {display:block;background:var(--well);padding:14px;border-radius:8px;margin-top:16px;user-select:all;-webkit-user-select:all}
+#scope {display:flex;min-width:0;margin:16px 0 0;padding:4px;gap:4px;background:var(--well);border-radius:13px;border:1px solid var(--rule)}
+#scope label {flex:1;cursor:pointer;position:relative}
+#scope span {display:flex;align-items:center;justify-content:center;min-height:44px;font-weight:650;font-size:.94rem;border-radius:9px}
+#scope label:hover span {text-decoration:underline;text-underline-offset:.2em}
+#scope :checked+span {background:var(--orange);color:var(--black)}
+#scope :checked+span:before {content:'';width:9px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-2px) rotate(-45deg);margin-right:8px}
+#scope :focus-visible+span {outline:3px solid var(--ring);outline-offset:2px}
+/* Both options size the same row, so switching scope keeps the copy button still. */
+.prompts {display:grid}
+#scope:has([value="global"]:checked)+.prompts #project-prompt,
+#scope:has([value="project"]:checked)+.prompts #prompt {visibility:hidden}
+.prompts code {grid-area:1/1;min-width:0;background:var(--well);padding:14px;border-radius:8px;margin-top:16px;user-select:all;-webkit-user-select:all}
+@supports not selector(:has(input)) {
+  #scope,#copy {display:none}
+  .prompts {display:block}
+  .prompts code {display:block}
+  .prompts code:before {display:block;font:650 1rem "Source Sans",sans-serif;margin-bottom:8px;user-select:none}
+  #prompt:before {content:"Global"}
+  #project-prompt:before {content:"This project"}
+}
 #copy {background:#ffda50;line-height:1.18;margin-top:16px}
 #copy-status {color:var(--ink);font-weight:650;min-height:1.45em;margin-top:10px}
 .monitor {background:#141c2b;color:#f3f6ff;border:3px solid #fff;box-shadow:0 3px 0 #171720}
@@ -172,6 +191,10 @@ footer a {display:inline-flex;align-items:center}
 .article li a {display:inline-block;min-height:44px}
 .article ol li {margin:1.3rem 0}
 .article article {padding-block:.8rem;border-bottom:1px solid var(--rule)}
+/* Reserve both rows of wrapped tablet headings while stepping through a scenario. */
+@media(max-width:1024px){
+  #event {min-height:13rem}
+}
 @media(max-width:940px){
   .maps small,.caption small {display:none}
   .maps button {font-size:.94rem}
@@ -180,14 +203,14 @@ footer a {display:inline-flex;align-items:center}
   .scene {--size:83px}
   .caption {font-size:.94rem}
   .feature {gap:4%}
-  #event {grid-template-columns:1.4fr 1fr}
+  #event {grid-template-columns:1.4fr 1fr;min-height:15.5rem}
 }
 @media(max-width:720px){
   .mast {height:62px;gap:10px}
   .brand img {width:32px;height:32px;margin-right:4px}
   .mast .brand {font-size:1.55rem}
   nav {gap:14px;font-size:.89rem}
-  nav .icon {display:none}
+  nav .icon,footer .icon {display:none}
   .hero {padding-block:25px}
   .hero h1 {font-size:clamp(2.15rem,8vw,3rem)}
   .hero img {width:27%;position:absolute;right:0;top:8%;z-index:-1}
@@ -259,6 +282,7 @@ footer a {display:inline-flex;align-items:center}
   .monitor em {flex-basis:100%}
   footer {gap:4px 8px;font-size:.82rem}
   #copy {font-size:.9rem;gap:6px}
+  #scope span {font-size:.86rem}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after {animation:none!important;transition:none!important}

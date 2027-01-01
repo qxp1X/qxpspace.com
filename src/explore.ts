@@ -12,13 +12,11 @@ const path = document.querySelector<SVGPathElement>('#route')!
 const packet = byId('packet')
 const detail = byId('event')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-// Playback gives a quick overview. Select any station to read it at your own pace.
-const stepInterval = 390
-const travelTime = 190
+const travelTime = 420
 let map = 0
 let example = 0
 let position = 0
-let timer = 0
+let playback = 0
 let frame = 0
 let distance = 0
 let visible = false
@@ -47,10 +45,10 @@ function connect(target: number) {
 }
 
 function stop() {
-  clearTimeout(timer)
-  timer = 0
+  cancelAnimationFrame(playback)
+  playback = 0
   play.innerHTML = position === 4
-    ? symbols('replay') + (reduced.matches ? 'Reset' : 'Replay')
+    ? symbols('replay') + 'Replay'
     : symbols('play') + '<span>Play<span class="flow-word"> flow</span></span>'
   scene.classList.remove('playing')
   detail.removeAttribute('aria-busy')
@@ -73,13 +71,31 @@ function show(next: number, advance = false) {
   seek.value = String(next + 1)
   seek.setAttribute('aria-valuetext', `${next + 1} of 5, ${step.label}`)
   seek.style.setProperty('--progress', next * 25 + '%')
-  connect(next / 4)
+  if (advance) mark(next / 4)
+  else connect(next / 4)
   reveal?.cancel()
   if (visible && !reduced.matches) {
     reveal = detail.animate([{transform:'translateY(4px)'},{transform:'translateY(0)'}], {duration:150})
   }
-  if (!advance || next === 4) stop()
-  else timer = window.setTimeout(() => show(position + 1, true), stepInterval)
+  if (!advance) return stop()
+
+  // Give longer notes more reading time. Never catch up by skipping a step after a slow frame.
+  const words = [step.title, step.body, step.output].join(' ').split(/\s+/).length
+  const hold = Math.min(1200, 800 + words * 8)
+  let elapsed = 0
+  let previous = 0
+  function tick(now: number) {
+    if (previous) elapsed += Math.min(now - previous, 100)
+    previous = now
+    if (elapsed >= hold) {
+      if (next === 4) return stop()
+      const progress = (elapsed - hold) / travelTime
+      if (progress >= 1) return show(next + 1, true)
+      if (!reduced.matches) mark((next + progress) / 4)
+    }
+    playback = requestAnimationFrame(tick)
+  }
+  playback = requestAnimationFrame(tick)
 }
 
 function choose(g: number, s: number, n: number, historyUpdate = true) {
@@ -144,15 +160,15 @@ seek.oninput = () => show(seek.valueAsNumber - 1)
 byId('prev').onclick = () => show(position - 1)
 byId('next').onclick = () => show(position + 1)
 play.onclick = () => {
-  if (timer) return stop()
-  if (matchMedia('(max-width: 720px)').matches) scene.scrollIntoView({block:'start'})
-  else if (!visible) scene.scrollIntoView({block:'center'})
-  if (reduced.matches) return show(position === 4 ? 0 : 4)
+  if (playback) return suspend()
+  cancelAnimationFrame(frame)
+  if (scene.getBoundingClientRect().top < 0 || detail.getBoundingClientRect().bottom > innerHeight) {
+    scene.scrollIntoView({block:'start', behavior:'instant'})
+  }
   play.innerHTML = symbols('pause') + 'Pause'
   scene.classList.add('playing')
   // Announce the result or the paused step, not a queue of intermediate paragraphs.
   detail.setAttribute('aria-busy','true')
-  if (position === 4) mark(0)
   show(position === 4 ? 0 : position, true)
 }
 
@@ -169,21 +185,26 @@ new IntersectionObserver(([entry]) => {
 }).observe(scene)
 document.addEventListener('visibilitychange', () => { if (document.hidden) suspend() })
 reduced.onchange = () => {
-  if (reduced.matches && timer) show(4)
-  else suspend()
+  if (!reduced.matches) return
+  cancelAnimationFrame(frame)
+  reveal?.cancel()
+  mark(position / 4)
 }
 window.addEventListener('hashchange',() => followLink())
+const status = byId('copy-status')
+const selectedPrompt = () => byId(byId('scope').querySelector('[value="project"]:checked') ? 'project-prompt' : 'prompt')
+byId('scope').onchange = () => { status.textContent = '' }
 byId('copy').onclick = async () => {
-  const prompt = byId('prompt')
-  const status = byId('copy-status')
   const copy = byId<HTMLButtonElement>('copy')
   if (copy.getAttribute('aria-disabled') === 'true') return
   copy.setAttribute('aria-disabled','true')
   status.textContent = ''
+  const prompt = selectedPrompt()
   try {
     await navigator.clipboard.writeText(prompt.textContent!)
-    status.textContent = 'Copied'
+    if (prompt === selectedPrompt()) status.textContent = 'Copied'
   } catch {
+    if (prompt !== selectedPrompt()) return
     prompt.focus({preventScroll:true})
     const range = document.createRange()
     range.selectNodeContents(prompt)

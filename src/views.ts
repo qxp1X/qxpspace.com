@@ -2,7 +2,14 @@ import { guides } from './maps'
 import { sticker } from './vinyl'
 
 const repository = 'https://github.com/qxp1X/qxp-agent-setup'
-const prompt = `Read the README at ${repository}. Show me your plan, then install the setup in this project. Back up existing files and ask before overwriting anything.`
+const prompts = {
+  global: `Read the README at ${repository}. Show me your plan, then install it for all projects in my Codex and Claude Code user settings. Back up existing files and ask before overwriting anything.`,
+  project: `Read the README at ${repository}. Show me your plan, then install it only in this project. Back up existing files and ask before overwriting anything.`,
+}
+
+function githubLink(label = 'GitHub', button = false) {
+  return `<a${button ? ' class="vinyl"' : ''} href="${repository}" target="_blank" rel="noopener" aria-label="${label} (opens in a new tab)">${label}${symbols('external')}</a>`
+}
 
 export const number = (i: number) => String(i + 1).padStart(2, '0')
 
@@ -25,9 +32,9 @@ export function symbols(name: string) {
 
 const header = `<a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap mast"><a class="brand" href="/" aria-label="QXP1 home"><img alt="" width="42" height="42" src="/orbit.svg"/>qxp<span>1</span></a>
-<nav aria-label="Main"><a href="/#explore">Explore</a><a href="/#setup"><span>Open&nbsp;</span>Setup</a><a href="/#status"><span>QXP&nbsp;</span>Status</a><a href="${repository}">GitHub${symbols('external')}</a></nav>
+<nav aria-label="Main"><a href="/#explore">Explore</a><a href="/#setup"><span>Open&nbsp;</span>Setup</a><a href="/#status"><span>QXP&nbsp;</span>Status</a>${githubLink()}</nav>
 <button id="theme" hidden aria-label="Switch light and dark themes">${symbols('sun')}${symbols('moon')}</button></div></header>`
-const footer = `<footer class="wrap"><b>QXP1</b><a href="/portfolio/">Portfolio</a><a href="/guide/">Text guide</a><a href="/privacy/">Privacy</a><a href="${repository}">GitHub</a></footer>`
+const footer = `<footer class="wrap"><b>QXP1</b><a href="/portfolio/">Portfolio</a><a href="/guide/">Text guide</a><a href="/privacy/">Privacy</a>${githubLink()}</footer>`
 
 export function mapNav(current: number) {
   return guides.map(({name}, i) =>
@@ -98,12 +105,20 @@ function explore() {
     <div><p class="eyebrow">Open source · MIT</p><h2>Try our setup</h2>
       <p>Give Claude Code and Codex the same project rules. The kit includes agent roles, task templates, a T3 walkthrough and optional hooks.</p>
       <p class="note">Grok Bot is optional. The kit works without it and doesn’t install it.</p>
-      <a class="vinyl" href="${repository}">View setup on GitHub${symbols('external')}</a>
+      ${githubLink('View setup on GitHub', true)}
     </div>
     <div class="sample">
-      <h3>Install in your project</h3>
-      <p>Open your project in Claude Code or Codex and paste this prompt.</p>
-      <code id="prompt" tabindex="-1">${prompt}</code>
+      <h3>Install with your AI agent</h3>
+      <p>Choose where the rules apply. Paste the prompt into Claude Code or Codex.</p>
+      <fieldset id="scope">
+        <legend class="sr">Installation scope</legend>
+        <label><input class="sr" type="radio" name="scope" value="global" checked><span>Global</span></label>
+        <label><input class="sr" type="radio" name="scope" value="project"><span>This project</span></label>
+      </fieldset>
+      <div class="prompts">
+        <code id="prompt" tabindex="-1">${prompts.global}</code>
+        <code id="project-prompt" tabindex="-1">${prompts.project}</code>
+      </div>
       <button id="copy" class="vinyl">${symbols('copy')}Copy prompt for your AI agent</button>
       <p id="copy-status" role="status" aria-atomic="true"></p>
     </div>
