@@ -12,7 +12,7 @@ const url = server.resolvedUrls.local[0]
 const repository = 'https://github.com/qxp1X/qxp-agent-setup'
 const prompt = 'Read https://github.com/qxp1X/qxp-agent-setup and follow docs/install.md. Use Global for all projects on this profile. Keep project files untouched. Install Codex and Claude Code instructions, policy, routing, three Claude roles and the license. Show the plan, active paths and conflicts first. Back up affected files privately. Ask me before overwriting or appending to any existing file. Preserve stricter rules. Leave hooks and integrations unchanged. Verify the setup and give me an undo list.'
 const projectPrompt = 'Read https://github.com/qxp1X/qxp-agent-setup and follow docs/install.md. Choose “This project” for the open repository only. Keep user settings untouched. Install Codex and Claude Code instructions, policy, routing, three Claude roles and the license. Show the plan, active paths and conflicts first. Back up affected files privately. Ask me before overwriting or appending to any existing file. Preserve stricter rules. Leave hooks and integrations unchanged. Verify the setup and give me an undo list.'
-const dispatcher = 'https://github.com/qxp1X/mr-robot-dispatcher'
+const dispatcher = 'https://github.com/qxp1X/mr-robot'
 const failures = []
 let browser
 const keep = async (target,name,fullPage=false) => {
@@ -351,6 +351,7 @@ async function sharing() {
     }
     assert.equal(await p.locator('a[download],a[href*=".zip"]').count(),0)
     if (!path || path==='explore/') {
+      assert.equal(await p.locator('#dispatcher strong').first().textContent(),'mr-robot')
       assert.equal(await p.locator('#setup a').getAttribute('href'),repository)
       assert.equal(await p.locator('#prompt').textContent(),prompt)
       assert.equal(await p.locator('#copy').isVisible(),false)

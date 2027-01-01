@@ -2,7 +2,7 @@ import { guides } from './maps'
 import { sticker } from './vinyl'
 
 const repository = 'https://github.com/qxp1X/qxp-agent-setup'
-const dispatcher = 'https://github.com/qxp1X/mr-robot-dispatcher'
+const dispatcher = 'https://github.com/qxp1X/mr-robot'
 const prompts = {
   global: `Read ${repository} and follow docs/install.md. Use Global for all projects on this profile. Keep project files untouched. Install Codex and Claude Code instructions, policy, routing, three Claude roles and the license. Show the plan, active paths and conflicts first. Back up affected files privately. Ask me before overwriting or appending to any existing file. Preserve stricter rules. Leave hooks and integrations unchanged. Verify the setup and give me an undo list.`,
   project: `Read ${repository} and follow docs/install.md. Choose “This project” for the open repository only. Keep user settings untouched. Install Codex and Claude Code instructions, policy, routing, three Claude roles and the license. Show the plan, active paths and conflicts first. Back up affected files privately. Ask me before overwriting or appending to any existing file. Preserve stricter rules. Leave hooks and integrations unchanged. Verify the setup and give me an undo list.`,
@@ -163,7 +163,7 @@ function walkthrough() {
     </div>
     <div class="sample terminal">
       <h3><span aria-hidden="true">&gt;_</span> Run the demo in WSL</h3>
-      <p>Open the root of a trusted copy of <strong>mr-robot-dispatcher</strong>. Use Bash, GNU core utilities and Python 3.10+ with SQLite.</p>
+      <p>Open the root of a trusted copy of <strong>mr-robot</strong>. Use Bash, GNU core utilities and Python 3.10+ with SQLite.</p>
       ${example('command','Copy command','bash scripts/demo.sh')}
       <p>Look for the final state <strong>pending</strong>. A simulated reply arrived, but approval is still open. The demo runs offline with sample evidence and deploys nothing.</p>
     </div>
