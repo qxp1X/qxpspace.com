@@ -20,6 +20,8 @@ export type Guide = {
   scenarios: Scenario[]
 }
 
+export const modelRoles = 'Astra in Codex handles most implementation, testing and independent reviews. Opus can build or review. Fable helps with planning and independent reviews.'
+
 export const guides: Guide[] = [
   {
     id: 'journey',
@@ -45,17 +47,17 @@ export const guides: Guide[] = [
             output: 'Six shows → two free shows → six shows again.',
           },
           {
-            label: 'Build',
+            label: 'Implementation',
             caption: 'Filter by price',
             title: 'Make the switch change the list',
-            body: 'Astra in Codex opens a separate Git worktree. It connects the switch to the ticket price and tests for exactly zero. A missing price stays out of the free list.',
+            body: 'The worker opens a separate Git worktree, connects the switch to the ticket price and tests for exactly zero. A missing price stays out of the free list.',
             output: 'The two shows with a price of zero appear.',
           },
           {
-            label: 'Verify',
+            label: 'Independent review',
             caption: 'Restore all six shows',
             title: 'Read the results in a real browser',
-            body: 'Playwright checks the two titles and clears the filter on phone and desktop layouts. A fresh Opus session reviews the frozen change and its tests.',
+            body: 'A different agent starts with fresh context, reviews the change and runs Playwright on mobile and desktop. The reviewer checks both titles, then clears the filter.',
             output: 'Blue tent and Side B. Clear the filter to restore all six.',
           },
           {
@@ -85,17 +87,17 @@ export const guides: Guide[] = [
             output: 'Expected one free Saturday show. Got two across both days.',
           },
           {
-            label: 'Build',
+            label: 'Implementation',
             caption: 'Fix the reset',
             title: 'Catch the reset in a test',
             body: 'The worker finds that choosing a price replaces the entire filter selection. A test reproduces the failure. The fix changes only the price and keeps the selected day.',
             output: 'The same test fails before the fix and passes after it.',
           },
           {
-            label: 'Verify',
+            label: 'Independent review',
             caption: 'Test both orders',
             title: 'Try the controls in both orders',
-            body: 'The worker repeats the original steps in a browser and then chooses the price first. A separate reviewer checks the fix and the test for the original failure.',
+            body: 'A different agent checks the fix and the regression test. The reviewer tries Saturday first in a browser, then repeats the test with price first.',
             output: 'Either order shows the same free Saturday performance.',
           },
           {
@@ -112,24 +114,24 @@ export const guides: Guide[] = [
   {
     id: 'teamwork',
     name: 'Teamwork',
-    title: 'How Claude and Codex work together',
-    description: 'Switch who builds the festival timetable and see who gets an independent look at the result.',
+    title: 'Who builds and who reviews?',
+    description: 'Roles depend on the task. A different agent always reviews the work with fresh context, even when both agents use the same model.',
     scenarios: [
       {
-        name: 'Claude builds',
+        name: 'Overlapping shows',
         steps: [
           {
             label: 'Dispatch',
             caption: 'Show overlapping sets',
             title: 'One conversation, separate assignments',
-            body: 'Grok Bot sends your timetable brief to T3. The dispatcher assigns Claude the layout, lists the files it can edit and specifies how to test the design.',
+            body: 'Grok Bot sends the timetable brief to T3. The dispatcher gives the worker a phone layout to fix, a list of files to edit and two shows that start at the same time.',
             output: 'Goal · Read two overlapping shows on a phone.',
           },
           {
-            label: 'Claude',
+            label: 'Implementation',
             caption: 'Label both stages',
-            title: 'Claude builds the mobile layout',
-            body: 'Claude Opus takes the design task at high effort. It stacks simultaneous shows on narrow screens and checks that both stage names remain readable in a browser.',
+            title: 'Stack the shows on a phone',
+            body: 'The worker stacks the two shows on narrow screens and checks that both stage names remain readable in a browser.',
             output: 'Two shows at 8 pm, each with a visible stage name.',
           },
           {
@@ -140,11 +142,11 @@ export const guides: Guide[] = [
             output: 'One fixed version and one set of test results.',
           },
           {
-            label: 'Peer review',
+            label: 'Independent review',
             caption: 'Review in parallel',
-            title: 'Codex and Claude check in parallel',
-            body: 'Codex runs Astra to check how the design works on a phone. A separate Claude Opus reviewer checks the change and its tests. Both use high effort and reach their own conclusions.',
-            output: 'Astra checks readability. Opus checks both shows still appear.',
+            title: 'Check the layout and the code',
+            body: 'One agent reads the timetable on a phone. Another checks the code and tests for dropped shows. They work in parallel and report their findings separately.',
+            output: 'Both shows appear. Both stage names are readable.',
           },
           {
             label: 'Report',
@@ -156,20 +158,20 @@ export const guides: Guide[] = [
         ],
       },
       {
-        name: 'Codex builds',
+        name: 'Long titles',
         steps: [
           {
             label: 'Dispatch',
-            caption: 'Ask for Codex',
-            title: 'Ask for Codex on a specific job',
-            body: 'You ask for Codex. Grok Bot includes that choice in the brief for T3. The dispatcher assigns the redesign to Codex and sets a test. Every show must keep its stage name visible.',
+            caption: 'Keep stage names visible',
+            title: 'Set a test for a long title',
+            body: 'Grok Bot passes a long show title and a two-line stage name to T3. The dispatcher asks the worker to fit both on a narrow phone screen.',
             output: 'Goal · Keep stage names visible beside long titles.',
           },
           {
-            label: 'Codex',
+            label: 'Implementation',
             caption: 'Fit long stage names',
-            title: 'Astra builds the new timetable',
-            body: 'Codex runs Astra at high effort for the design task. The worker lets a long title wrap and tests the narrowest layout with a two-line stage name.',
+            title: 'Let the show title wrap',
+            body: 'The worker lets the title wrap instead of squeezing the stage name out of view. A browser test checks the narrowest layout.',
             output: 'The full stage name fits below the title.',
           },
           {
@@ -180,11 +182,11 @@ export const guides: Guide[] = [
             output: 'Test case · A long show title and a two-line stage name.',
           },
           {
-            label: 'Peer review',
+            label: 'Independent review',
             caption: 'Get two independent reviews',
-            title: 'Separate the author from the reviewers',
-            body: 'A Claude Opus reviewer checks the tests. A fresh Astra reviewer checks the mobile layout. The author stays out of both reviews, even when a reviewer uses the same model.',
-            output: 'Two independent reviews at high effort.',
+            title: 'Check the same screen independently',
+            body: 'One reviewer tries a longer title. The other checks that the test catches a missing stage name. Both start with fresh context and neither wrote the change.',
+            output: 'The stage stays visible. The test catches a missing name.',
           },
           {
             label: 'Report',
@@ -200,8 +202,8 @@ export const guides: Guide[] = [
   {
     id: 'models',
     name: 'Models',
-    title: 'Which model gets the job?',
-    description: 'I run Astra in Codex on the standard tier, never fast. Compare the effort and reviewers for three different tasks.',
+    title: 'How do I assign the work?',
+    description: modelRoles,
     scenarios: [
       {
         name: 'Correct a typo',
@@ -222,24 +224,24 @@ export const guides: Guide[] = [
           },
           {
             label: 'Model',
-            caption: 'Choose Opus',
-            title: 'Assign Claude Opus',
-            body: 'Here I pick Opus for a small, isolated edit. The dispatcher gives it the exact replacement and the location of the typo.',
-            output: 'Worker · Claude Opus',
+            caption: 'Assign the edit',
+            title: 'Give one agent the exact word',
+            body: 'For this small edit I can use Opus. The dispatcher includes the location of the typo and the correct spelling in the brief.',
+            output: 'Change “Satudray” to “Saturday”.',
           },
           {
             label: 'Effort',
             caption: 'Use low effort',
             title: 'Set effort to low',
-            body: 'The dispatcher specifies low effort for this correction. The setting belongs to the worker’s assignment, so the worker can use a different level from the dispatcher.',
-            output: 'Opus · low',
+            body: 'The dispatcher sets low effort for this one-word correction. Each agent has its own effort setting.',
+            output: 'Implementation · low effort',
           },
           {
-            label: 'Review',
+            label: 'Independent review',
             caption: 'Verify the spelling',
             title: 'Check the changed word',
-            body: 'The worker checks the result and confirms that only the requested word changed. A spelling fix this narrow needs no separate reviewer under this policy.',
-            output: 'One word corrected. No independent review required.',
+            body: 'A different agent starts with fresh context and checks the diff. Did the edit change only the requested word?',
+            output: 'One word corrected and independently checked.',
           },
         ],
       },
@@ -262,24 +264,24 @@ export const guides: Guide[] = [
           },
           {
             label: 'Model',
-            caption: 'Choose Astra',
-            title: 'Give Codex the feature',
-            body: 'You requested Codex for this task. The dispatcher assigns Astra and includes a small example with two shows that start together.',
-            output: 'Worker · Codex running Astra',
+            caption: 'Assign the sort option',
+            title: 'Include a tie in the example',
+            body: 'I use Astra in Codex for most changes like this. The dispatcher includes two shows that start together so the worker can test the tie rule.',
+            output: 'Two evening shows start at 8 pm.',
           },
           {
             label: 'Effort',
             caption: 'Use medium effort',
             title: 'Set effort to medium',
-            body: 'Astra uses medium effort for a clearly specified feature. The worker implements the sort and tests both the time order and the tie rule.',
-            output: 'Astra · medium',
+            body: 'The worker implements the sort at medium effort and tests both the time order and the tie rule.',
+            output: 'Implementation · medium effort',
           },
           {
-            label: 'Review',
-            caption: 'Opus reviews the change',
-            title: 'Bring in one independent reviewer',
-            body: 'A Claude Opus reviewer uses high effort to check the change and its tests. In the sample schedule, the two evening shows should stay in their original order.',
-            output: 'One review · Opus high',
+            label: 'Independent review',
+            caption: 'Check the tie rule',
+            title: 'Keep both shows in order',
+            body: 'A different agent checks that the two evening shows stay in order. Even with the same model, the reviewer starts with fresh context.',
+            output: 'One independent review · high effort',
           },
         ],
       },
@@ -302,24 +304,24 @@ export const guides: Guide[] = [
           },
           {
             label: 'Model',
-            caption: 'Choose Opus',
-            title: 'Assign the implementation to Opus',
-            body: 'The dispatcher assigns Claude Opus to implement the rule and test both outcomes. The brief asks for evidence that an allowed edit works and an unrelated stage stays unchanged.',
-            output: 'Worker · Claude Opus',
+            caption: 'Plan both access checks',
+            title: 'Plan an allowed edit and a refusal',
+            body: 'Fable can help plan the checks. The dispatcher asks the worker to prove that an editor can change Stage A while Stage B stays untouched.',
+            output: 'Test one allowed edit and one denied edit.',
           },
           {
             label: 'Effort',
             caption: 'Use high effort',
             title: 'Set effort to high',
-            body: 'The worker uses high effort for permission changes. The reviewers get their own effort settings, including extra high, written as xhigh in the brief.',
-            output: 'Opus · high for implementation',
+            body: 'The worker implements and tests the permission rule at high effort. The dispatcher sets review effort separately, up to extra high for sensitive checks.',
+            output: 'Implementation · high effort',
           },
           {
-            label: 'Review',
+            label: 'Independent review',
             caption: 'Three reviewers check access',
             title: 'Three reviewers check one version',
-            body: 'Claude Fable, a separate Claude Opus reviewer and Astra in Codex inspect the same version independently. Together they cover correctness, tests and security.',
-            output: 'Fable high · Opus xhigh · Astra xhigh',
+            body: 'Three agents independently review the same version. They check the rule, the tests and the server’s response to a forbidden edit. None wrote the change.',
+            output: 'Three reviews · one high, two extra high',
           },
         ],
       },
@@ -329,7 +331,7 @@ export const guides: Guide[] = [
     id: 'reviews',
     name: 'Reviews',
     title: 'What sends a change back?',
-    description: 'Reviewers work independently on one frozen revision. I combine blockers into one fix and stop after at most three rounds.',
+    description: 'Reviewers start with fresh context and check the same revision independently. I group blockers into one fix and stop after at most three rounds.',
     scenarios: [
       {
         name: 'Blocked selection',
@@ -342,10 +344,10 @@ export const guides: Guide[] = [
             output: 'Round 1 · One design, two reviewers.',
           },
           {
-            label: 'Inspect',
+            label: 'Independent review',
             caption: 'Tab skips tickets',
             title: 'Try choosing a ticket without a mouse',
-            body: 'Astra tries the keyboard path while Opus checks the code and tests. Astra finds that pressing Tab skips the ticket selector. A keyboard user cannot choose a ticket.',
+            body: 'One reviewer checks the code and tests. The other tries the keyboard and finds that Tab skips the ticket selector. A keyboard user cannot choose a ticket.',
             output: 'Tab jumps from the show title straight to Continue.',
           },
           {
@@ -366,7 +368,7 @@ export const guides: Guide[] = [
             label: 'Recheck',
             caption: 'Retest with Tab',
             title: 'Ask the reviewer who found it',
-            body: 'Astra checks only the fix at high effort. Grok Bot reports that it passed in round two. If a blocker survives three rounds, the dispatcher decides or asks the owner. There is no fourth round.',
+            body: 'The reviewer who found the problem checks just the fix. Grok Bot reports that it passed in round two. A blocker still open after three rounds holds up the release.',
             output: 'Round 2 · Keyboard selection works. Review complete.',
           },
         ],
@@ -382,10 +384,10 @@ export const guides: Guide[] = [
             output: 'Round 1 · Both reviewers inspect the same ticket picker.',
           },
           {
-            label: 'Inspect',
-            caption: 'Astra suggests more space',
+            label: 'Independent review',
+            caption: 'Suggest more space',
             title: 'Compare the two findings',
-            body: 'Opus confirms the selection tests cover both ticket types. Astra can select either ticket with the keyboard and suggests a little more space between the options.',
+            body: 'One reviewer confirms the tests cover both ticket types. The other can select either ticket with the keyboard and suggests a little more space between the options.',
             output: 'Both choices work. One reviewer suggests more space.',
           },
           {

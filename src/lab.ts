@@ -31,16 +31,16 @@ function mountSchedule(lab: HTMLElement) {
 
 const demos: Record<string, { ask:string; options?:string[]; result:(i:number) => string }> = {
   teamwork: {
-    ask:'Choose the designer',
-    result:i => `<b>${i ? 'Astra in Codex' : 'Claude Opus'} hands off one version</b>
-      <div class="split"><span>Opus<br>Code &amp; tests</span><span>Astra<br>Mobile layout</span></div>
-      Two fresh reviewers work in parallel.`,
+    ask:'Choose a timetable problem',
+    result:i => `<b>${i ? 'A long title wraps' : 'Two shows start at 8 pm'}</b>
+      <div class="split"><span>${i ? 'Read both lines' : 'Read both stages'}</span><span>${i ? 'Test a missing name' : 'Check for lost shows'}</span></div>
+      Two agents review the same version independently. Neither wrote it.`,
   },
   models: {
-    ask:'Assign a task',
-    result:i => `<b>${['Claude Opus · Low', 'Codex with Astra · Medium', 'Claude Opus · High'][i]}</b>
+    ask:'Compare effort and review',
+    result:i => `<b>Implementation · ${['Low', 'Medium', 'High'][i]} effort</b>
       <div class="levels" aria-hidden="true">${[0,1,2].map(n=>`<i class="${n<=i?'lit':''}"></i>`).join('')}</div>
-      ${['No separate reviewer for a typo.', 'One reviewer · Opus high', 'Three reviewers · Fable high, Opus xhigh and Astra xhigh'][i]}`,
+      ${['A different agent checks the one-word diff.', 'One independent reviewer tests the tie rule at high effort.', 'Three reviewers check permissions independently, one at high effort and two at extra high.'][i]}`,
   },
   reviews: {
     ask:'Classify the finding',

@@ -106,6 +106,18 @@ async function matrix() {
         await keep($(section),prefix+'-'+section.slice(1))
       }
       await keep(p,prefix+'-full',true)
+      if (photos && [390,1440].includes(width)) {
+        for (const [map,step] of [[1,1],[2,4],[3,1]]) {
+          await $('#picker').evaluate((el,map)=>{
+            el.value = String(map)
+            el.dispatchEvent(new Event('change'))
+          },map)
+          await $('.station').nth(step).tap()
+          await keep($('.board'),prefix+'-roles-'+map)
+        }
+        await $('[data-map="0"]').evaluate(el=>el.click())
+        await p.evaluate(()=>scrollTo(0,0))
+      }
       await p.evaluate(()=>scrollTo(0,0))
       if ([390,1440].includes(width)) await accessibility(p,prefix)
       await $('#next').tap()
@@ -181,6 +193,13 @@ async function flows() {
     a=>[a.id, Array.from(a.querySelectorAll('ol li'), el=>el.textContent)])))
   assert.equal(Object.keys(expected).length,15)
   assert.equal(await transcript.locator('article ol li').count(),75)
+  const roleNotes = await transcript.locator('#daily details').first().innerText()
+  assert.match(roleNotes,/Roles depend on the task.*Astra in Codex handles most implementation, testing and independent reviews/)
+  assert.match(roleNotes,/Opus can build or review.*Fable helps with planning and independent reviews/)
+  assert.match(roleNotes,/different agent always reviews the work with fresh context.*same model/)
+  assert.match(roleNotes,/standard tier, never fast/)
+  assert.match(expected['models-1'][4],/Independent review.*different agent/)
+  assert.match(expected['models-2'][4],/Independent review.*same model/)
   for (const [id,steps] of Object.entries(expected)) assert(steps.some(step=>step.includes('Grok Bot')),id)
   await layout(transcript,'Text guide without scripts')
   await keep(transcript,'text-guide')
@@ -193,8 +212,23 @@ async function flows() {
       if (count>1) await $('[data-case]').nth(s).press('Space')
       const id = new URL(p.url()).hash.slice(1)
       assert.equal(await $('#text').getAttribute('href'),'/guide/#'+id)
+      if (g < 4) {
+        const panel = await $('#cases, #stations, #lab').allTextContents()
+        assert.doesNotMatch(panel.join(' '),/\b(?:Claude|Codex|Astra|Opus|Fable)\b/)
+        assert.match(expected[id].join(' '),/Independent review/)
+        if (g < 2) assert.match(expected[id].join(' '),/Implementation/)
+        if (id === 'models-1') assert.match(await $('.outcome').innerText(),/different agent checks/)
+      }
       for (let n=0;n<5;n++) {
         await $('.station').nth(n).press('Enter')
+        const role = expected[id][n].split(' · ')[0]
+        if (role === 'Implementation' || role === 'Independent review') {
+          const station = $('.station').nth(n)
+          assert.equal(await station.getAttribute('aria-description'),role)
+          assert.equal(await station.getAttribute('aria-label'),'Step '+(n+1)+', '+(role==='Implementation'?'Build':'Review'))
+          assert.equal(await $('#seek').getAttribute('aria-valuetext'),(n+1)+' of 5, '+role)
+          assert((await $('#kind').innerText()).toLowerCase().endsWith(role.toLowerCase()))
+        }
         const actual = await p.evaluate(()=>['title','body','output'].map(k=>document.getElementById(k).textContent))
         for (const part of actual) assert(expected[id][n].includes(part),id+' / '+n)
         assert.equal(await $('.station[aria-current="step"]').getAttribute('data-step'),String(n))
@@ -526,6 +560,7 @@ async function timedFlows(width, reducedMotion) {
         assert.equal(new Set(trace.steps.map(s=>s.text)).size,5,context)
         assert(trace.steps.every(s=>s.caption && s.still>=800),context)
         assert.equal(new Set(trace.steps.map(s=>s.caption)).size,5,context)
+        assert.doesNotMatch(trace.steps.map(s=>s.caption).join(' '),/\b(?:Claude|Codex|Astra|Opus|Fable)\b/)
         assert(trace.duration>=5000 && trace.duration<=8000,context)
         assert.equal(trace.travel,'100')
         assert.match(trace.label,/Replay/)

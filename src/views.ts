@@ -1,4 +1,4 @@
-import { guides } from './maps'
+import { guides, modelRoles } from './maps'
 import { sticker } from './vinyl'
 
 const repository = 'https://github.com/qxp1X/qxp-agent-setup'
@@ -49,10 +49,12 @@ export function scenarios(g: number, current: number) {
 }
 
 export function stations(g: number, s: number, current: number) {
-  return guides[g].scenarios[s].steps.map(({label, pending}, i) =>
-    `<button class="station" data-step="${i}" ${pending ? 'data-pending' : ''} aria-label="Step ${i+1}, ${label}" ${current === i ? 'aria-current="step"' : ''}>
-      <span class="art">${sticker(label)}</span><span class="caption"><small>${number(i)}</small>${label}</span>
-    </button>`).join('')
+  return guides[g].scenarios[s].steps.map(({label, pending}, i) => {
+    const short = label === 'Implementation' ? 'Build' : label === 'Independent review' ? 'Review' : label
+    return `<button class="station" data-step="${i}" ${pending ? 'data-pending' : ''} aria-label="Step ${i+1}, ${short}" ${short !== label ? `aria-description="${label}"` : ''} ${current === i ? 'aria-current="step"' : ''}>
+      <span class="art">${sticker(label)}</span><span class="caption"><small>${number(i)}</small>${short}</span>
+    </button>`
+  }).join('')
 }
 
 function explore() {
@@ -61,7 +63,7 @@ function explore() {
   return `<div id="explore" class="hero">
     <div><p class="eyebrow"><span class="signal">✳</span> T3 Code · WSL</p>
     <h1>Claude <span class="plus">+</span> Codex</h1>
-    <p>Mr Robot assigns my tasks in T3 Code. <a id="try-filter" href="/guide/#journey-1">Try the filter</a> or <a href="#brief">use my brief</a> to follow the work from request to review.</p></div>
+    <p>Mr Robot assigns roles by task in T3 Code. <a id="try-filter" href="/guide/#journey-1">Try the filter</a> or <a href="#brief">use my brief</a> to follow the work from request to review.</p></div>
     <img alt="" width="458" height="222" src="/courier.svg" fetchpriority="high"/>
   </div>
   <noscript><p>Read the seven maps and every example in the <a href="/guide/">text guide</a>.</p></noscript>
@@ -175,8 +177,9 @@ function operations() {
     <p class="eyebrow">Daily practice · My own tools and services</p>
     <h2>What happens between steps?</h2>
     <details open><summary>Who builds and who checks?</summary>
-      <p>I use Astra in Codex on the standard tier, never fast. Opus can implement or review. Fable helps plan larger changes and reviews higher-risk work. The author never reviews their own change.</p>
-      <p>Reviewers check the same frozen revision independently and in parallel. I send blockers back together and record minor suggestions for later. I stop after at most three rounds. Unresolved blockers hold up the release.</p>
+      <p>Roles depend on the task. ${modelRoles} I run Astra on the standard tier, never fast.</p>
+      <p>A different agent always reviews the work with fresh context. The reviewer can use the same model as the author.</p>
+      <p>When several agents review a change, they check the same revision in parallel. I send blockers back together and record minor suggestions for later. I stop after at most three rounds. Unresolved blockers hold up the release.</p>
     </details>
     <details id="relay"><summary>How do I follow a task away from my desk?</summary>
       <p>My t3-notify watcher sends a webhook when a T3 turn ends, fails or needs input. A turn can finish while background work continues. I check the linked task and its evidence before moving on.</p>

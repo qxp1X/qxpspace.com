@@ -28,9 +28,9 @@ const seal = print('M55 11L66 21 83 19 87 36 99 44 93 58 97 73 81 80 75 95 59 91
   '<circle cx="55" cy="55" r="30" fill="#e1fff1"/><path d="M39 54l12 12 21-24" stroke-width="7"/>')
 
 const plates: Record<string,string> = {
-  Brief:bubble, T3:paper, Build:computer, Verify:glass, Handoff:parcel,
-  Dispatch:fork, Claude:robot, Codex:computer, Freeze:parcel, 'Peer review':glass, Report:paper,
-  Task:bubble, Risk:shield, Model:robot, Effort:bolt, Review:glass, Inspect:glass,
+  Brief:bubble, T3:paper, Implementation:computer, 'Independent review':glass, Handoff:parcel,
+  Dispatch:fork, Freeze:parcel, Report:paper,
+  Task:bubble, Risk:shield, Model:robot, Effort:bolt,
   Triage:fork, Repair:computer, Recheck:seal, Finish:seal, 'Log note':paper,
   Proposal:bubble, Scope:paper, Decision:shield, Action:bolt, Record:paper,
   Hold:stop, Retry:fork, Lookup:glass, Context:paper, Queue:stack, Evidence:seal,
