@@ -10,8 +10,9 @@ if (photos) await mkdir(photos, { recursive:true })
 const server = await preview({ preview:{ host:'localhost', port:43971, strictPort:false } })
 const url = server.resolvedUrls.local[0]
 const repository = 'https://github.com/qxp1X/qxp-agent-setup'
-const prompt = 'Read the README at https://github.com/qxp1X/qxp-agent-setup. Show me your plan, then install it for all projects in my Codex and Claude Code user settings. Back up existing files and ask before overwriting anything.'
-const projectPrompt = 'Read the README at https://github.com/qxp1X/qxp-agent-setup. Show me your plan, then install it only in this project. Back up existing files and ask before overwriting anything.'
+const prompt = 'Read https://github.com/qxp1X/qxp-agent-setup and follow docs/install.md. Use Global for all projects on this profile. Keep project files untouched. Install Codex and Claude Code instructions, policy, routing, three Claude roles and the license. Show the plan, active paths and conflicts first. Back up affected files privately. Ask me before overwriting or appending to any existing file. Preserve stricter rules. Leave hooks and integrations unchanged. Verify the setup and give me an undo list.'
+const projectPrompt = 'Read https://github.com/qxp1X/qxp-agent-setup and follow docs/install.md. Choose “This project” for the open repository only. Keep user settings untouched. Install Codex and Claude Code instructions, policy, routing, three Claude roles and the license. Show the plan, active paths and conflicts first. Back up affected files privately. Ask me before overwriting or appending to any existing file. Preserve stricter rules. Leave hooks and integrations unchanged. Verify the setup and give me an undo list.'
+const dispatcher = 'https://github.com/qxp1X/mr-robot-dispatcher'
 const failures = []
 let browser
 const keep = async (target,name,fullPage=false) => {
@@ -77,9 +78,9 @@ async function matrix() {
       assert.equal(await $('.station').count(),5)
       assert.equal(await $('.station[aria-current="step"]').getAttribute('data-step'),'0')
       assert.match(await $('#about').innerText(),/festival/i)
-      assert.equal(await $('.station').first().getAttribute('aria-label'),'Step 1, Grok Bot')
+      assert.equal(await $('.station').first().getAttribute('aria-label'),'Step 1, Brief')
       assert.equal(await $('.station').nth(1).getAttribute('aria-label'),'Step 2, T3')
-      assert.match(await $('#body').innerText(),/Grok Bot.*T3/)
+      assert.match(await $('#body').innerText(),/Mr Robot.*T3 Code.*Grok Bot/)
       assert.equal(await $('#prompt').textContent(),prompt)
       assert.match(await $('#setup').innerText(),/Grok Bot is optional/)
       for (const area of ['header','footer','#setup']) {
@@ -99,8 +100,13 @@ async function matrix() {
       await $('#scope label').first().tap()
       assert.equal(await $('#prompt').textContent(),prompt)
       await layout(p,prefix)
+      await p.evaluate(()=>scrollTo(0,0))
       await keep(p,prefix+'-first')
+      for (const section of ['.board','#lab','#brief','#dispatcher','#status','#daily']) {
+        await keep($(section),prefix+'-'+section.slice(1))
+      }
       await keep(p,prefix+'-full',true)
+      await p.evaluate(()=>scrollTo(0,0))
       if ([390,1440].includes(width)) await accessibility(p,prefix)
       await $('#next').tap()
       assert.equal(await $('#index').innerText(),'02')
@@ -154,6 +160,10 @@ async function flows() {
   assert.equal(await p.evaluate(()=>document.activeElement.className),'skip')
   await p.keyboard.press('Enter')
   await p.keyboard.press('Tab')
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'try-filter')
+  await p.keyboard.press('Tab')
+  assert.equal(await p.evaluate(()=>document.activeElement.hash),'#brief')
+  await p.keyboard.press('Tab')
   assert.equal(await p.evaluate(()=>document.activeElement.dataset.map),'0')
   await keep(p,'focus-map')
   await $('.station').first().focus()
@@ -193,6 +203,7 @@ async function flows() {
       await layout(p,id)
       if (s===0) await keep($('.board'), 'map-'+id)
     }
+    if (g===0) continue // Exercise both independent filters below.
     for (const button of await $('#lab button').all()) {
       await button.tap()
       assert.equal(await $('#lab [aria-pressed=true]').count(),1)
@@ -200,10 +211,25 @@ async function flows() {
     }
   }
   assert.equal(steps,75)
-  await $('[data-map]').first().click()
-  for (const [i,total] of [6,2,1].entries()) {
-    await $('#lab button').nth(i).tap()
-    assert.equal(await $('.tickets span').count(),total)
+  await $('#try-filter').click()
+  await p.waitForURL(url+'explore/#lab')
+  await $('.tickets').waitFor()
+  const checkShows = async expected => {
+    const actual = await $('.tickets span').evaluateAll(nodes=>nodes.map(el=>el.firstChild.textContent))
+    assert.deepEqual(actual,expected)
+  }
+  const saturday = ['Side B','Drum loop','Nowhere']
+  const all = ['Blue tent','Spin cycle','Wild rain',...saturday]
+  await checkShows(all)
+  for (const [first,second] of [[0,1],[1,0]]) {
+    await $('#lab button').nth(first).tap()
+    await checkShows(first===0 ? ['Blue tent','Side B'] : saturday)
+    await $('#lab button').nth(second).tap()
+    await checkShows(['Side B'])
+    await $('#lab button').first().tap()
+    await checkShows(saturday)
+    await $('#lab button').last().tap()
+    await checkShows(all)
   }
   for (const [index, pattern] of [[2,/Three reviewers/],[3,/Finish/],[4,/On hold/],[6,/retry/]]) {
     await $('[data-map]').nth(index).click()
@@ -220,18 +246,29 @@ async function flows() {
   assert.equal(await $('#cases [aria-pressed=true]').innerText(),'Low memory')
   await $('#status summary').nth(1).tap()
   assert.equal(await $('#status details[open]').count(),2)
-  assert.equal(await $('#status a').getAttribute('href'),'mailto:jakub@jakubsladek.cz?subject=QXP%20Status%20request')
+  assert.equal(await $('#status a').getAttribute('href'),'#approvals-2')
+  await $('#status a').click()
+  await p.waitForURL(url+'#approvals-2')
+  await p.getByRole('button',{name:'Marked done',pressed:true}).first().waitFor()
+  assert.match(await $('.outcome').innerText(),/On hold/)
   assert.match(await $('#status .monitor').innerText(), /fictional data/i)
   await keep($('#status'),'status-detail')
   const zip = await p.request.get(url+'explore/qxp-agent-workflow-pack.zip')
   assert.equal(zip.status(),200)
   assert.deepEqual(await zip.body(),await readFile('site/explore/qxp-agent-workflow-pack.zip'))
   await p.context().grantPermissions(['clipboard-write','clipboard-read'])
+  assert.equal(await $('#command').textContent(),'bash scripts/demo.sh')
+  assert.match(await $('#brief-text').textContent(),/Blue tent.*Side B.*independent review/)
+  for (const id of ['command','brief-text']) {
+    await $('#copy-'+id).tap()
+    await $('#'+id+'-status').filter({hasText:'Copied'}).waitFor()
+    assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),await $('#'+id).textContent())
+  }
   const copy = p.getByRole('button',{name:'Copy prompt for your AI agent',exact:true})
   const status = $('#setup [role="status"]')
   await copy.focus()
   await p.keyboard.press('Enter')
-  await p.getByRole('status').filter({hasText:'Copied'}).waitFor()
+  await status.filter({hasText:'Copied'}).waitFor()
   assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),prompt)
   assert.equal(await status.innerText(),'Copied')
   await keep($('#setup'),'clipboard-copied')
@@ -246,7 +283,7 @@ async function flows() {
   await p.keyboard.press('Tab')
   assert(await copy.evaluate(el=>el===document.activeElement))
   await p.keyboard.press('Enter')
-  await p.getByRole('status').filter({hasText:'Copied'}).waitFor()
+  await status.filter({hasText:'Copied'}).waitFor()
   assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),projectPrompt)
   await keep($('#setup'),'project-copied')
   await project.focus()
@@ -257,10 +294,15 @@ async function flows() {
     await p.evaluate(error=>Object.defineProperty(navigator,'clipboard',{configurable:true,
       value:error==='denied' ? {writeText:async()=>{throw new DOMException('Denied','NotAllowedError')}} : undefined
     }),error)
+    for (const id of ['command','brief-text']) {
+      await $('#copy-'+id).tap()
+      await $('#'+id+'-status').filter({hasText:'Text selected'}).waitFor()
+      assert.equal(await p.evaluate(()=>window.getSelection().toString()),await $('#'+id).textContent())
+    }
     for (const [index,text] of [prompt,projectPrompt].entries()) {
       await $('#scope label').nth(index).tap()
       await copy.tap()
-      assert.match(await status.innerText(),/Prompt selected/)
+      assert.match(await status.innerText(),/Text selected/)
       assert.equal(await p.evaluate(()=>window.getSelection().toString()),text)
       await keep($('#setup'),'clipboard-'+error+'-'+index)
     }
@@ -290,9 +332,19 @@ async function sharing() {
     const github = await p.locator('a[href]').evaluateAll(links=>links
       .filter(el=>/(^|\.)github\.com$/i.test(el.hostname))
       .map(el=>[el.href,el.target,el.relList.contains('noopener'),el.getAttribute('aria-label')]))
-    assert.equal(github.length,!path || path==='explore/' ? 3 : 2)
+    const home = !path || path==='explore/'
+    if (home || path==='guide/') {
+      const relay = p.locator('#relay')
+      await relay.locator('summary').tap()
+      assert.deepEqual(await relay.locator('code').allTextContents(),['FOR RELAY','OWNER REPLIED'])
+      assert.match(await relay.innerText(),/private adapter.*out of the repository and logs/)
+      assert.match(await relay.innerText(),/never grant approval automatically/)
+      await keep(relay,'relay-'+(path.split('/')[0] || 'home'))
+    }
+    assert.deepEqual(github.map(([href])=>href),home ? [repository,dispatcher,repository,repository] : [repository,repository])
+    assert.equal(await p.locator('a[href^="mailto:"]').count(),0)
     for (const [href,target,noopener,label] of github) {
-      assert.equal(href,repository)
+      assert([repository,dispatcher].includes(href))
       assert.equal(target,'_blank')
       assert(noopener)
       assert.match(label,/GitHub \(opens in a new tab\)$/)
@@ -412,6 +464,31 @@ async function timedFlows(width, reducedMotion) {
         await p.locator('.scene.visible').waitFor()
         const trace = await p.evaluate(async()=>{
           const q = s=>document.querySelector(s)
+          const full = () => ['#title','#body','#output'].map(id=>q(id).innerText)
+          const details = Array.from(document.querySelectorAll('.station'), station=>{
+            station.click()
+            return full()
+          })
+          const checkCaption = index=>{
+            const caption = q('#title').innerText
+            if (!caption.trim() || caption.split(/\s+/).length > 6 ||
+                !q('#title').offsetHeight || q('#body').offsetHeight || q('.result').offsetHeight ||
+                q('#event').getAttribute('aria-busy') !== 'true') throw Error('Invalid playback caption at '+index)
+            return caption
+          }
+          const checkDetails = index=>{
+            if (JSON.stringify(full()) !== JSON.stringify(details[index]) ||
+                !q('#body').offsetHeight || !q('#output').offsetHeight || q('#event').hasAttribute('aria-busy'))
+              throw Error('Missing details at '+index)
+          }
+          q('.station').click()
+          q('#play').click()
+          checkCaption(0)
+          q('#play').click()
+          checkDetails(0)
+          q('#play').click()
+          q('#next').click()
+          checkDetails(1)
           // Start each sample via Replay, including cases reached at step five.
           q('.station:last-child').click()
           const start = performance.now()
@@ -432,7 +509,13 @@ async function timedFlows(width, reducedMotion) {
             if (Number(q('.station[aria-current]').dataset.step)+1 !== current ||
                 q('#body').textContent !== steps.at(-1).text) throw Error('Step and text out of sync')
             if (q('.board').getAnimations({subtree:true}).length) animations++
-            if (q('#play').textContent.includes('Replay')) break
+            if (q('#play').textContent.includes('Replay')) {
+              checkDetails(4)
+              break
+            }
+            const caption = checkCaption(current-1)
+            steps.at(-1).caption ??= caption
+            if (steps.at(-1).caption !== caption) throw Error('Caption changed during a step')
           }
           return {steps,moving,animations,duration:performance.now()-start,hash:location.hash,
             travel:q('.scene').style.getPropertyValue('--travel'),label:q('#play').textContent}
@@ -440,7 +523,8 @@ async function timedFlows(width, reducedMotion) {
         const context = JSON.stringify(trace)
         assert.deepEqual(trace.steps.map(s=>s.index),[1,2,3,4,5],context)
         assert.equal(new Set(trace.steps.map(s=>s.text)).size,5,context)
-        assert(trace.steps.every(s=>s.still>=800),context)
+        assert(trace.steps.every(s=>s.caption && s.still>=800),context)
+        assert.equal(new Set(trace.steps.map(s=>s.caption)).size,5,context)
         assert(trace.duration>=5000 && trace.duration<=8000,context)
         assert.equal(trace.travel,'100')
         assert.match(trace.label,/Replay/)

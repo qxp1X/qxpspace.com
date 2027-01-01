@@ -5,16 +5,31 @@ const shows = [
   ['Side B', 'Sat', true], ['Drum loop', 'Sat', false], ['Nowhere', 'Sat', false],
 ] as const
 
+function mountSchedule(lab: HTMLElement) {
+  lab.innerHTML = `<div><div class="eyebrow">Try it here</div><h3>Filter the six shows</h3>
+    <div role="group" aria-label="Schedule filters">
+      <button aria-pressed="false">Free shows</button>
+      <button aria-pressed="false">Saturday</button>
+      <button>Clear all</button>
+    </div></div>
+    <div class="outcome" aria-live="polite" aria-atomic="true"></div>`
+  const [price,day,clear] = lab.querySelectorAll('button')
+  let freeOnly = false
+  let saturday = false
+  function render() {
+    price.setAttribute('aria-pressed',String(freeOnly))
+    day.setAttribute('aria-pressed',String(saturday))
+    const match = shows.filter(([, date, free]) => (!saturday || date === 'Sat') && (!freeOnly || free))
+    lab.querySelector('.outcome')!.innerHTML = `<b>${match.length} of 6 shows</b><div class="tickets">${match.map(([name,date,free]) =>
+      `<span class="${free ? 'free' : ''}">${name}<small>${date} · ${free ? 'Free' : 'Ticket'}</small></span>`).join('')}</div>`
+  }
+  price.onclick = () => { freeOnly = !freeOnly; render() }
+  day.onclick = () => { saturday = !saturday; render() }
+  clear.onclick = () => { freeOnly = saturday = false; render() }
+  render()
+}
+
 const demos: Record<string, { ask:string; options?:string[]; result:(i:number) => string }> = {
-  journey: {
-    ask:'Test the schedule filter',
-    options:['All shows', 'Free shows', 'Free on Saturday'],
-    result(i) {
-      const match = shows.filter(([, day, free]) => i === 0 || (free && (i === 1 || day === 'Sat')))
-      return `<b>${match.length} of 6 shows</b><div class="tickets">${match.map(([name,day,free]) =>
-        `<span>${name}<small>${day} · ${free ? 'Free' : 'Ticket'}</small></span>`).join('')}</div>`
-    },
-  },
   teamwork: {
     ask:'Choose the designer',
     result:i => `<b>${i ? 'Astra in Codex' : 'Claude Opus'} hands off one version</b>
@@ -55,12 +70,13 @@ const demos: Record<string, { ask:string; options?:string[]; result:(i:number) =
 
 export function mountLab(g: number, s: number, onSelect: (index:number)=>void) {
   const guide = guides[g]
+  const lab = document.getElementById('lab')!
+  if (guide.id === 'journey') return mountSchedule(lab)
   const demo = demos[guide.id]
   const options = demo.options || guide.scenarios.map(item => item.name)
-  const lab = document.getElementById('lab')!
   const start = demo.options ? 0 : s
   const keepFocus = lab.contains(document.activeElement)
-  lab.innerHTML = `<div><div class="eyebrow">Fictional test</div><h3>${demo.ask}</h3>
+  lab.innerHTML = `<div><div class="eyebrow">Try it here</div><h3>${demo.ask}</h3>
     <div role="group" aria-label="${demo.ask}">${options.map((name,i) =>
       `<button aria-pressed="${i===start}">${name}</button>`).join('')}</div></div>
     <div class="outcome" aria-live="polite" aria-atomic="true">${demo.result(start)}</div>`

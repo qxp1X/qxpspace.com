@@ -72,6 +72,8 @@ nav .icon,footer .icon {margin-left:4px;width:1em;height:1em}
 .hero h1 {font-size:clamp(3rem,7.15vw,5.55rem);letter-spacing:-.046em;margin:.1em 0 .11em -.035em}
 .plus {display:inline-grid;place-content:center;vertical-align:.041em;width:.8em;height:.8em;line-height:.7;padding:0 .06em .115em 0;rotate:-9deg;color:var(--black);background:var(--orange);border:.045em solid white;border-radius:27%;box-shadow:0 .045em 0 var(--black);font-size:.84em}
 .hero p:last-child {color:var(--muted);max-width:51ch;font-size:1.15rem;line-height:1.34;text-wrap:pretty}
+.hero p a {font-weight:700;color:var(--ink);text-decoration-color:var(--accent);text-decoration-thickness:2px;white-space:nowrap}
+.hero p a:hover {color:var(--accent)}
 .maps,.cases,#cases,.controls,.board-head,#text,.vinyl,.caption {display:flex;align-items:center}
 .maps {justify-content:space-between;gap:2px;margin-bottom:12px}
 .maps button {display:flex;align-items:center;gap:.45rem;justify-content:center;flex:1 0 auto;color:var(--muted);font-weight:650;border-radius:10px;position:relative}
@@ -132,6 +134,8 @@ nav .icon,footer .icon {margin-left:4px;width:1em;height:1em}
 .count {font-size:.81rem;color:var(--muted);letter-spacing:0}
 .count b,#kind {color:var(--accent)}
 #event {border-top:1px solid var(--rule);padding:24px var(--pad);display:grid;grid-template-columns:1.55fr 1fr;gap:4%;align-items:start;min-height:210px}
+#event[aria-busy="true"] :is(#body,.result) {display:none}
+#event[aria-busy="true"] > div:first-child {grid-column:1 / -1}
 #event h3 {font-size:1.45rem;margin:.32em 0}
 .result {background:var(--well);padding:18px 22px;border-radius:14px;border-left:4px solid var(--accent)}
 .result p,code {font:500 .85rem/1.55 var(--mono);overflow-wrap:anywhere}
@@ -276,8 +280,8 @@ footer a {display:inline-flex;align-items:center}
   .board {--pad:12px}
   .caption {font-size:.71rem}
   .controls {gap:2px}
-  #play {min-width:4.6rem;padding-inline:8px}
-  .flow-word {display:none}
+  #play {min-width:5.25rem;padding-inline:7px}
+  #play .icon {display:none}
   .monitor summary {gap:6px}
   .monitor em {flex-basis:100%}
   footer {gap:4px 8px;font-size:.82rem}
@@ -330,4 +334,56 @@ footer a {display:inline-flex;align-items:center}
   .outcome {padding:14px}
   #lab h3 {font-size:1.35rem}
   .chain {font-size:.86rem}
+}
+
+/* The brief uses the same perforated edge as the sample tickets. */
+.tickets .free {background:var(--mint)}
+.ticket {background:#ffe297;color:var(--black);border:3px solid white;box-shadow:0 3px 0 var(--black);position:relative}
+.ticket h3 {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px dashed #876b32;padding-bottom:16px;margin-bottom:16px}
+.ticket h3 span {background:#bea4ff;padding:6px 9px;border-radius:6px;rotate:3deg;font:500 .72rem/1.2 var(--mono);text-transform:uppercase}
+.ticket code {font:550 1rem/1.42 "Source Sans",sans-serif}
+.ticket :focus-visible {outline-color:#18478e}
+.ticket .vinyl {background:#fffaf0}
+.ticket,.terminal {min-width:0}
+.terminal h3 span {display:inline-block;font:500 .8em/1.1 var(--mono);letter-spacing:-.1em;background:var(--mint);color:var(--black);padding:3px 8px 5px 6px;border-radius:6px;rotate:-5deg}
+#theme {flex:none}
+#lab button[aria-pressed=true] {box-shadow:inset 0 -3px 0 #634793}
+@media(max-width:370px) {
+  .mast nav {font-size:.8rem}
+  footer b {display:none}
+}
+@media(min-width:371px) and (max-width:440px) {
+  .mast {gap:7px}
+  .mast nav {font-size:.83rem}
+}
+.ticket code,.terminal code {display:block;user-select:all;-webkit-user-select:all}
+.terminal {background:#171923;color:#f9f8f6;border:1px solid #525364;box-shadow:0 4px 0 #111119}
+.feature .terminal p:not(.eyebrow) {color:#ced0dd}
+.terminal code {margin-top:20px;padding:15px 12px;color:#99f5d6;border-radius:9px;background:#282c37}
+.terminal .copy-line {margin-bottom:20px}
+.terminal :focus-visible {outline-color:#88dafa}
+.copy-line {display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:16px;font-weight:650;font-size:.95rem}
+.copy-line .vinyl {margin:0}
+.notes {margin:3rem auto}
+.notes .eyebrow {color:var(--accent)}
+.notes h2 {margin:.3em 0 .75em;font-size:clamp(1.75rem,4vw,2.7rem);text-wrap:balance}
+.notes details {border-top:1px solid var(--rule)}
+.notes summary {cursor:pointer;font-size:1.12rem;font-weight:700;padding:1rem 0}
+.notes summary::marker {color:var(--accent)}
+.notes details p {color:var(--muted);max-width:72ch;margin:0 0 1em}
+.notes code {color:var(--ink);background:var(--panel);padding:2px 4px}
+#event[aria-busy=true] h3 {font-size:clamp(1.45rem,3vw,2.3rem);text-wrap:balance}
+@media(max-width:720px) {
+  .mast nav {gap:10px}
+  .feature .vinyl {font-size:.94rem;padding-inline:.7rem}
+  .ticket h3 {font-size:1.28rem}
+  .ticket code {font-size:.95rem}
+  .notes summary {font-size:1.04rem}
+}
+@media(max-width:410px) {
+  .mast nav {gap:8px}
+  .mast nav a[href="/#dispatcher"] {display:none}
+}
+@media(scripting:none) {
+  .copy-line {display:none}
 }

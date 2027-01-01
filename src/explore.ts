@@ -51,7 +51,10 @@ function stop() {
     ? symbols('replay') + 'Replay'
     : symbols('play') + '<span>Play<span class="flow-word"> flow</span></span>'
   scene.classList.remove('playing')
-  detail.removeAttribute('aria-busy')
+  if (detail.hasAttribute('aria-busy')) {
+    byId('title').textContent = guides[map].scenarios[example].steps[position].title
+    detail.removeAttribute('aria-busy')
+  }
 }
 
 function show(next: number, advance = false) {
@@ -65,7 +68,9 @@ function show(next: number, advance = false) {
   })
   byId('index').textContent = number(next)
   byId('kind').textContent = number(next) + ' · ' + step.label
-  for (const id of ['title','body','output'] as const) byId(id).textContent = step[id]
+  byId('title').textContent = advance ? step.caption : step.title
+  byId('body').textContent = step.body
+  byId('output').textContent = step.output
   byId('prev').setAttribute('aria-disabled', String(next === 0))
   byId('next').setAttribute('aria-disabled', String(next === 4))
   seek.value = String(next + 1)
@@ -122,6 +127,11 @@ function choose(g: number, s: number, n: number, historyUpdate = true) {
 }
 
 function followLink(initial = false) {
+  if (location.hash === '#lab') {
+    choose(0,0,0,false)
+    byId('lab').scrollIntoView()
+    return
+  }
   const [id, number] = location.hash.slice(1).split('-')
   const index = guides.findIndex(g => g.id === id)
   if (index < 0) {
@@ -194,30 +204,38 @@ window.addEventListener('hashchange',() => followLink())
 const status = byId('copy-status')
 const selectedPrompt = () => byId(byId('scope').querySelector('[value="project"]:checked') ? 'project-prompt' : 'prompt')
 byId('scope').onchange = () => { status.textContent = '' }
-byId('copy').onclick = async () => {
-  const copy = byId<HTMLButtonElement>('copy')
-  if (copy.getAttribute('aria-disabled') === 'true') return
-  copy.setAttribute('aria-disabled','true')
-  status.textContent = ''
-  const prompt = selectedPrompt()
-  try {
-    await navigator.clipboard.writeText(prompt.textContent!)
-    if (prompt === selectedPrompt()) status.textContent = 'Copied'
-  } catch {
-    if (prompt !== selectedPrompt()) return
-    prompt.focus({preventScroll:true})
-    const range = document.createRange()
-    range.selectNodeContents(prompt)
-    const selection = window.getSelection()
-    selection?.removeAllRanges()
-    selection?.addRange(range)
-    status.textContent = selection?.toString() === prompt.textContent
-      ? 'Prompt selected. Copy it manually.'
-      : 'Select the prompt above and copy it manually.'
-  } finally {
-    copy.removeAttribute('aria-disabled')
+function bindCopy(button: string, status: HTMLElement, selectedPrompt: () => HTMLElement) {
+  const copy = byId<HTMLButtonElement>(button)
+  copy.onclick = async () => {
+    if (copy.getAttribute('aria-disabled') === 'true') return
+    copy.setAttribute('aria-disabled','true')
+    status.textContent = ''
+    const prompt = selectedPrompt()
+    try {
+      await navigator.clipboard.writeText(prompt.textContent!)
+      if (prompt === selectedPrompt()) status.textContent = 'Copied'
+    } catch {
+      if (prompt !== selectedPrompt()) return
+      prompt.focus({preventScroll:true})
+      const range = document.createRange()
+      range.selectNodeContents(prompt)
+      const selection = window.getSelection()
+      selection?.removeAllRanges()
+      selection?.addRange(range)
+      status.textContent = selection?.toString() === prompt.textContent
+        ? 'Text selected. Copy it manually.'
+        : 'Select the text above and copy it manually.'
+    } finally {
+      copy.removeAttribute('aria-disabled')
+    }
   }
 }
+bindCopy('copy',status,selectedPrompt)
+for (const id of ['brief-text','command']) {
+  bindCopy('copy-'+id,byId(id+'-status'),()=>byId(id))
+}
+byId('try-filter').setAttribute('href','#lab')
+byId('try-decision').setAttribute('href','#approvals-2')
 followLink(true)
 new IntersectionObserver(([entry]) => {
   byId('lab').classList.toggle('visible',entry.isIntersecting)
