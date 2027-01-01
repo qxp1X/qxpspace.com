@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
 
-const revision = '22a958507ff983ea45f29a0b0b2a7ee29002cfc4'
+const revision = '2db88be3c9ea11e408e3c1ffe261fee6997d1798'
 const file = 'site/explore/qxp-agent-workflow-pack.zip'
 const repo = process.argv[2]
 assert(repo, 'Pass the local setup repository path')
